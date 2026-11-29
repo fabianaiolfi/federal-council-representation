@@ -48,9 +48,12 @@ def check_data() -> None:
         problems.append("site/data/data.json: people list is out of date. Run scripts/build_data.py.")
     if data.get("parliament") != build_data.load_parliament():
         problems.append("site/data/data.json: members of parliament are out of date. Run scripts/build_data.py.")
+    if data.get("cantonal") != build_data.load_cantonal():
+        problems.append("site/data/data.json: members of the cantonal governments are out of date. Run scripts/build_data.py.")
     if data.get("flags") != build_data.load_flags():
         problems.append("site/data/data.json: canton flags are out of date. Run scripts/build_data.py.")
-    people = data["councillors"] + data["candidates"] + data.get("parliament", {}).get("members", [])
+    people = (data["councillors"] + data["candidates"] + data.get("parliament", {}).get("members", [])
+              + data.get("cantonal", {}).get("members", []))
     for c in people:
         image = c.get("portrait", {}).get("image")
         if image and not (SITE / image).is_file():

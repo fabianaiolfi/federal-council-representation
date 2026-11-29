@@ -19,7 +19,7 @@ Steps:
    ("Offizielle Kandidierende"): site/img/candidates/<name>.jpg and
    data/wikidata_candidates.json.
 6. The same for the current members of parliament (the parlament.ch files,
-   "Passende Parlamentarier:innen"): site/img/parliament/<name>.jpg and
+   "Passende Politiker:innen"): site/img/parliament/<name>.jpg and
    data/wikidata_parliament.json.
 
 The images are stored in this repository (not loaded from Wikimedia when

@@ -1,0 +1,538 @@
+{
+  "source": {
+    "title": "Liste der amtierenden Mitglieder der Schweizer Kantonsregierungen",
+    "revision": 269059783,
+    "date": "2026-07-24",
+    "url": "https://de.wikipedia.org/w/index.php?title=Liste%20der%20amtierenden%20Mitglieder%20der%20Schweizer%20Kantonsregierungen&oldid=269059783"
+  },
+  "portraits": {
+    "Q71934847": {
+      "image": "img/cantonal/martina-bircher.jpg",
+      "file": "Martina Bircher (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Martina_Bircher_(2019).jpg",
+      "author": "Parliamentary Services",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q1901428": {
+      "image": "img/cantonal/markus-dieth.jpg",
+      "file": "Markus Dieth.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Markus_Dieth.jpg",
+      "author": "Markus Dieth",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q76891689": {
+      "image": "img/cantonal/jean-pierre-gallati.jpg",
+      "file": "Jean-Pierre Gallati (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-Pierre_Gallati_(2019).jpg",
+      "author": "Parliamentary Services",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q107447754": {
+      "image": "img/cantonal/hansueli-reutegger.jpg",
+      "file": "Hansueli Reutegger, Regierungsrat Kanton Appenzell Ausserrhoden, Schweiz.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hansueli_Reutegger,_Regierungsrat_Kanton_Appenzell_Ausserrhoden,_Schweiz.jpg",
+      "author": "Erich Brassel / im Auftrag Kanton Appenzell Ausserrhoden",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q108807619": {
+      "image": "img/cantonal/yves-noel-balmer.jpg",
+      "file": "Yves Noel Balmer, Regierungsrat Kanton Appenzell Ausserrhoden, Schweiz.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Yves_Noel_Balmer,_Regierungsrat_Kanton_Appenzell_Ausserrhoden,_Schweiz.jpg",
+      "author": "Erich Brassel / im Auftrag Kanton Appenzell Ausserrhoden",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q131823191": {
+      "image": "img/cantonal/dolf-biasotto.jpg",
+      "file": "Dölf Biasotto, Regierungsrat Kanton Appenzell Ausserrhoden, Schweiz.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:D%C3%B6lf_Biasotto,_Regierungsrat_Kanton_Appenzell_Ausserrhoden,_Schweiz.jpg",
+      "author": "Erich Brassel / im Auftrag Kanton Appenzell Ausserrhoden",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q134698297": {
+      "image": "img/cantonal/susann-metzger.jpg",
+      "file": "Susann Metzger, Regierungsrätin Kanton Appenzell Ausserrhoden, Schweiz.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Susann_Metzger,_Regierungsr%C3%A4tin_Kanton_Appenzell_Ausserrhoden,_Schweiz.jpg",
+      "author": "StAAR Wiki",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q80650424": {
+      "image": "img/cantonal/roland-dahler.jpg",
+      "file": "Roland Dähler, Landammann, Appenzell.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roland_D%C3%A4hler,_Landammann,_Appenzell.jpg",
+      "author": "Alpstein-Schreiber",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q1414092": {
+      "image": "img/cantonal/isaac-reber.jpg",
+      "file": "Isaac Reber.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Isaac_Reber.jpg",
+      "author": "CorTa",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q1127103": {
+      "image": "img/cantonal/conradin-cramer.jpg",
+      "file": "Conradin Cramer hoch blauer Hintergrund.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Conradin_Cramer_hoch_blauer_Hintergrund.jpg",
+      "author": "KommKommED",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q1955511": {
+      "image": "img/cantonal/mustafa-atici.jpg",
+      "file": "Mustafa Atici (2023).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mustafa_Atici_(2023).jpg",
+      "author": "Parliamentary Services",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q99194772": {
+      "image": "img/cantonal/kaspar-sutter.jpg",
+      "file": "Kaspar Sutter.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Kaspar_Sutter.jpg",
+      "author": "Gaspard Weissheimer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q30118138": {
+      "image": "img/cantonal/pierre-alain-schnegg.jpg",
+      "file": "SCO SVP Biel-Bienne 20260126 (70).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:SCO_SVP_Biel-Bienne_20260126_(70).jpg",
+      "author": "Bricetofly",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    "Q120881": {
+      "image": "img/cantonal/evi-allemann.jpg",
+      "file": "Evi Allemann (2017).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Evi_Allemann_(2017).jpg",
+      "author": "Unknown author Unknown author",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q16509215": {
+      "image": "img/cantonal/reto-muller.jpg",
+      "file": "MuellerReto.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:MuellerReto.jpg",
+      "author": "Shirin Q",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q2647135": {
+      "image": "img/cantonal/aline-trede.jpg",
+      "file": "Aline Trede (2023).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aline_Trede_(2023).jpg",
+      "author": "Parliamentary Services",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q51023032": {
+      "image": "img/cantonal/didier-castella.jpg",
+      "file": "CASTELLADidier.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:CASTELLADidier.jpg",
+      "author": "Didiercastella",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Q109814370": {
+      "image": "img/cantonal/romain-collaud.jpg",
+      "file": "RC1784.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:RC1784.jpg",
+      "author": "COR8417",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q119460": {
+      "image": "img/cantonal/jean-francois-steiert.jpg",
+      "file": "Jean-François Steiert 2011.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Steiert_2011.jpg",
+      "author": "Services du parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q3524115": {
+      "image": "img/cantonal/thierry-apotheloz.jpg",
+      "file": "2022-05-02 CAS Politiques Sociales (Table-ronde, Uni-Mail) Thierry Apothéloz (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2022-05-02_CAS_Politiques_Sociales_(Table-ronde,_Uni-Mail)_Thierry_Apoth%C3%A9loz_(cropped).jpg",
+      "author": "Michel Reymond",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q118114593": {
+      "image": "img/cantonal/delphine-bachmann.jpg",
+      "file": "Delphine Bachmann 2023 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Delphine_Bachmann_2023_(cropped).jpg",
+      "author": "Quentin Schibli",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q52734910": {
+      "image": "img/cantonal/nathalie-fontanet.jpg",
+      "file": "Nathalie Fontanet, 2018 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nathalie_Fontanet,_2018_(cropped).jpg",
+      "author": "Philippe Dunant",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q54025416": {
+      "image": "img/cantonal/carole-anne-kast.webp",
+      "file": "C.-A Kast.webp",
+      "source": "https://commons.wikimedia.org/wiki/File:C.-A_Kast.webp",
+      "author": "N.clemence1212",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q118086": {
+      "image": "img/cantonal/pierre-maudet.jpg",
+      "file": "Pierre Maudet, 2019.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pierre_Maudet,_2019.jpg",
+      "author": "Niels Ackermann",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q24703507": {
+      "image": "img/cantonal/nicolas-walder.jpg",
+      "file": "Nicolas Walder (2023).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nicolas_Walder_(2023).jpg",
+      "author": "Parliamentary Services",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q112065220": {
+      "image": "img/cantonal/martin-buhler.jpg",
+      "file": "Martin Bühler nach Wahl sik.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Martin_B%C3%BChler_nach_Wahl_sik.jpg",
+      "author": "Simkessler22",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q86836996": {
+      "image": "img/cantonal/rosalie-beuret-siess.jpg",
+      "file": "RosalieBeuretSiess.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:RosalieBeuretSiess.jpg",
+      "author": "Jurassien2006",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    "Q117384033": {
+      "image": "img/cantonal/michaela-tschuor.jpg",
+      "file": "MichaelaTschuor-1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:MichaelaTschuor-1.jpg",
+      "author": "Max Munstter",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q121606": {
+      "image": "img/cantonal/ylfete-fanaj.jpg",
+      "file": "Ylfete Fanaj 2023a.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ylfete_Fanaj_2023a.jpg",
+      "author": "Unknown author Unknown author",
+      "license": "CC BY 3.0 ch",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/ch/deed.en"
+    },
+    "Q123670057": {
+      "image": "img/cantonal/armin-hartmann.jpg",
+      "file": "Armin Hartmann 1000px.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Armin_Hartmann_1000px.jpg",
+      "author": "Canton Lucerne",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    "Q17612735": {
+      "image": "img/cantonal/reto-wyss.jpg",
+      "file": "Reto Wyss.JPG",
+      "source": "https://commons.wikimedia.org/wiki/File:Reto_Wyss.JPG",
+      "author": "Pakeha",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q120133": {
+      "image": "img/cantonal/laurent-favre.jpg",
+      "file": "Laurent Favre (2007).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Laurent_Favre_(2007).jpg",
+      "author": "Unknown author Unknown author",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q52442637": {
+      "image": "img/cantonal/celine-vara.jpg",
+      "file": "Céline Vara (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:C%C3%A9line_Vara_(2019).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q107002495": {
+      "image": "img/cantonal/florence-nater.jpg",
+      "file": "Flo Nater fond mauve.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Flo_Nater_fond_mauve.jpg",
+      "author": "Agnieszkahe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q111509883": {
+      "image": "img/cantonal/peter-truttmann.jpg",
+      "file": "Peter Truttmann.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Peter_Truttmann.jpg",
+      "author": "Luonz",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q28003005": {
+      "image": "img/cantonal/josef-hess.jpg",
+      "file": "Hess Josef BAFU.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hess_Josef_BAFU.jpg",
+      "author": "Bundesamt für Umwelt BAFU",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q23062368": {
+      "image": "img/cantonal/christoph-amstad.jpg",
+      "file": "Christoph Amstad.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Christoph_Amstad.jpg",
+      "author": "Fabio2906",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q28784134": {
+      "image": "img/cantonal/michael-stahli.jpg",
+      "file": "Michael Stähli.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Michael_St%C3%A4hli.jpg",
+      "author": "Pakeha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q16526913": {
+      "image": "img/cantonal/andre-ruegsegger.jpg",
+      "file": "André Rüegsegger.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Andr%C3%A9_R%C3%BCegsegger.jpg",
+      "author": "Pakeha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q28771618": {
+      "image": "img/cantonal/petra-steimen-rickenbacher.jpg",
+      "file": "Petra Steimen-Rickenbacher .jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Petra_Steimen-Rickenbacher_.jpg",
+      "author": "Fs310",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q78089580": {
+      "image": "img/cantonal/beat-tinner.jpg",
+      "file": "01 Beat Tinner Portrait.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:01_Beat_Tinner_Portrait.jpg",
+      "author": "Jerry Gross",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q58698259": {
+      "image": "img/cantonal/laura-bucher.jpg",
+      "file": "Laura Bucher (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Laura_Bucher_(cropped).jpg",
+      "author": "Zuitop",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q23062845": {
+      "image": "img/cantonal/bruno-damann.jpg",
+      "file": "Brunodamann-500x500.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brunodamann-500x500.jpg",
+      "author": "9200CH",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q59911937": {
+      "image": "img/cantonal/marc-machler.jpg",
+      "file": "01 Marc Maechler Portrait.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:01_Marc_Maechler_Portrait.jpg",
+      "author": "Jerry Gross",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q63093018": {
+      "image": "img/cantonal/raffaele-de-rosa.jpg",
+      "file": "Raffaele De Rosa.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Raffaele_De_Rosa.jpg",
+      "author": "Pakeha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q118310": {
+      "image": "img/cantonal/marina-carobbio-guscetti.jpg",
+      "file": "Marina Carobbio Guscetti (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Marina_Carobbio_Guscetti_(2019).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q117269": {
+      "image": "img/cantonal/norman-gobbi.jpg",
+      "file": "Norman Gobbi, 2017 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Norman_Gobbi,_2017_(cropped).jpg",
+      "author": "Elizabeth La Rosa",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q37470679": {
+      "image": "img/cantonal/christian-vitta.jpg",
+      "file": "Christian.Vitta.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Christian.Vitta.jpg",
+      "author": "Wici",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    },
+    "Q91451794": {
+      "image": "img/cantonal/urs-janett.jpg",
+      "file": "UrsJanett.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:UrsJanett.jpg",
+      "author": "Callum McCarthy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q24699807": {
+      "image": "img/cantonal/christelle-luisier.jpg",
+      "file": "Christelle Luisier Brodard, 2022 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Christelle_Luisier_Brodard,_2022_(cropped).jpg",
+      "author": null,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q21162577": {
+      "image": "img/cantonal/frederic-borloz.jpg",
+      "file": "Frédéric Borloz (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Borloz_(2019).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q111551912": {
+      "image": "img/cantonal/valerie-dittli.jpg",
+      "file": "Valérie Dittli, 2022 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Val%C3%A9rie_Dittli,_2022_(cropped).jpg",
+      "author": null,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q3346475": {
+      "image": "img/cantonal/nuria-gorrite.jpg",
+      "file": "Opendata.ch Keynote 2016 Nuria Gorrite (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Opendata.ch_Keynote_2016_Nuria_Gorrite_(cropped).jpg",
+      "author": "Ernie Deane",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q120742": {
+      "image": "img/cantonal/isabelle-moret.jpg",
+      "file": "Isabelle Moret (2019-2020, cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Isabelle_Moret_(2019-2020,_cropped).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q120724": {
+      "image": "img/cantonal/roger-nordmann.jpg",
+      "file": "Roger Nordmann (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Roger_Nordmann_(2019).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q111580278": {
+      "image": "img/cantonal/vassilis-venizelos.jpg",
+      "file": "Vassilis Venizelos, 2022 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Vassilis_Venizelos,_2022_(cropped).jpg",
+      "author": "Jean-Christophe Bott",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    "Q3298593": {
+      "image": "img/cantonal/mathias-reynard.jpg",
+      "file": "Mathias Reynard (2020).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mathias_Reynard_(2020).jpg",
+      "author": "Kevin Manand Linda Photography Sàrl - Sion (CH - VS)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q115891": {
+      "image": "img/cantonal/christophe-darbellay.jpg",
+      "file": "Darbellay.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Darbellay.jpg",
+      "author": "Unknown author Unknown author",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q21294822": {
+      "image": "img/cantonal/franz-ruppen.jpg",
+      "file": "Franz Ruppen (2019).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Franz_Ruppen_(2019).jpg",
+      "author": "Services du Parlement",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q119113": {
+      "image": "img/cantonal/stephan-schleiss.jpg",
+      "file": "Stephan Schleiss.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Stephan_Schleiss.jpg",
+      "author": "Pakeha",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q18619956": {
+      "image": "img/cantonal/carmen-walker-spah.jpg",
+      "file": "Walker-spaeh-2 001 pp Web.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Walker-spaeh-2_001_pp_Web.jpg",
+      "author": "Vdzhch",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q116424": {
+      "image": "img/cantonal/jacqueline-fehr.jpg",
+      "file": "Fehr-jacqueline regierung 17 18.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fehr-jacqueline_regierung_17_18.jpg",
+      "author": "Andre Springer",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "Q116465": {
+      "image": "img/cantonal/mario-fehr.jpg",
+      "file": "Mario Fehr (2007).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mario_Fehr_(2007).jpg",
+      "author": "Unknown author Unknown author",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q59440711": {
+      "image": "img/cantonal/martin-neukom.jpg",
+      "file": "Martin Neukom.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Martin_Neukom.jpg",
+      "author": "Patrick Linder",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    "Q117165": {
+      "image": "img/cantonal/natalie-rickli.jpg",
+      "file": "Natalierickli.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Natalierickli.jpg",
+      "author": "Unknown author Unknown author",
+      "license": "Attribution",
+      "licenseUrl": null
+    },
+    "Q122920": {
+      "image": "img/cantonal/ernst-stocker.jpg",
+      "file": "Ernst Stocker.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ernst_Stocker.jpg",
+      "author": "Ernst Stocker",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  }
+}

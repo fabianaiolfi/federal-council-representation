@@ -166,7 +166,9 @@ function computeBase(data, today) {
     versions,
     currentIndex,
     candidates: data.candidates ?? [], // people for "Offizielle Kandidierende"
-    parliamentarians: data.parliament?.members ?? [], // "Passende Parlamentarier:innen"
+    // "Passende Politiker:innen": the members of both chambers and of
+    // the cantonal governments
+    parliamentarians: [...(data.parliament?.members ?? []), ...(data.cantonal?.members ?? [])],
     ageGroups: data.age.groups,
   };
 }
@@ -1459,7 +1461,7 @@ function listPanel(choice, day) {
 }
 
 /**
- * Mode "Passende Parlamentarier:innen": every member of the National
+ * Mode "Passende Politiker:innen": every member of the National
  * Council and the Council of States still in office, as a table sorted by
  * the change in the overall score (the best fits first), in pages.
  */

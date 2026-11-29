@@ -48,9 +48,10 @@ the seven members, one box per comparison and the history chart.
      `data/candidates.csv` (see "Official candidates" below). Their age is
      calculated for the version shown; only people who would have been 18
      or older are offered. The new member's card shows their portrait.
-   - **Passende Parlamentarier:innen:** all members of the National Council
-     and the Council of States still in office (see "Members of parliament"
-     below).
+   - **Passende Politiker:innen:** all members of the National Council
+     and the Council of States still in office, and the members of the
+     cantonal governments (see "Members of parliament" and "Members of the
+     cantonal governments" below).
 
      Both are a table: Name (with a small portrait) | Kanton (flag) |
      Partei | Änderung Gesamtübereinstimmung (percentage points against
@@ -241,7 +242,7 @@ several people share the name) and saves the picture as
 initials. Pictures already there are kept, so a photo cropped by hand
 stays (Pierre Alain Schnegg: head and shoulders cut from a CC0 event photo).
 
-## Members of parliament ("Passende Parlamentarier:innen")
+## Members of parliament ("Passende Politiker:innen")
 
 The members of both chambers come from two Excel files exported from
 [www.parlament.ch](https://www.parlament.ch): `data/NR_Mitglieder_2026_DE.xlsx`
@@ -275,6 +276,54 @@ Wikimedia Commons) and gets her initials.
 To update: replace the two Excel files with a new export (keep the names or
 change `PARLIAMENT_FILES`), then run `python3 scripts/fetch_wikidata.py` and
 `python3 scripts/build_data.py`.
+
+## Members of the cantonal governments
+
+```bash
+python3 scripts/fetch_cantonal_governments.py   # then: python3 scripts/build_data.py
+```
+
+The script reads the German Wikipedia list
+[Liste der amtierenden Mitglieder der Schweizer Kantonsregierungen](https://de.wikipedia.org/wiki/Liste_der_amtierenden_Mitglieder_der_Schweizer_Kantonsregierungen)
+(canton, name, party, link to each person's article) and follows each link to
+the person's Wikidata item: gender, birth date and photo. Where Wikidata has no
+gender or birth date, the first sentences of the article are read; where it
+only has the year and the article has the full date, the article's is used.
+It writes `data/cantonal_governments.csv` (one row per member, with the
+article and Wikidata item used, so every value can be checked), the photos to
+`site/img/cantonal/` and the credits and the list's version to
+`data/wikidata_cantonal.json`. The CSV can also be corrected or completed by
+hand.
+
+- **Corrections** (`CORRECTIONS` in the script): the list is out of date for
+  Vaud; Roger Nordmann replaced Rebecca Ruiz at the end of May 2026 (source:
+  his article).
+- **Other Wikipedias** (`OTHER_ARTICLES`): members without a German article
+  whose French article was checked by hand (it names the cantonal
+  government): Philippe Demierre, Didier Castella, Romain Collaud (FR),
+  Herbert Huwiler, Sandro Patierno (SZ), Christian Arnold (UR).
+- **Completed by hand:** members without gender or birth date stay in the CSV
+  with empty fields. `data/cantonal_governments_manual.csv` completes them
+  (columns: canton, name, party, gender, birth_date, source): its values
+  replace Wikipedia's for the same canton and name, and the fetch script
+  reruns don't touch it. In November 2026: 12 of 154 (no Wikipedia article, or
+  no birth date in it), from the websites of the cantons and of the people
+  (sources in the file). Gender there was set from the first names. Without
+  this file, `build_data.py` leaves incomplete members out.
+- **No photos from other sites:** the photos come only from Wikimedia
+  Commons (with a free licence). Official photos from cantonal websites are
+  not used: they have no licence that allows reuse.
+- **Birth year only** (14 members): 1 July is assumed, as for the official
+  candidates; no one is near an age-group boundary.
+- **Party** (`CANTONAL_PARTIES` in `build_data.py`; there is no parliamentary
+  group to go by): the parties by their BFS name; Basel's LDP (the cantonal
+  party of FDP.Die Liberalen Schweiz) as FDP; the CSP Obwalden as the BFS
+  category CSP; independents ("parteilos", Pierre Maudet's LJS) as "Übrige".
+  The table shows the party as on Wikipedia.
+- **Office** after the name: Regierungsrätin / Regierungsrat; Staatsrätin /
+  Staatsrat in FR, GE, NE, VD, VS and TI; Ministerin / Minister in JU;
+  "Mitglied der Standeskommission" in AI. Official candidates who are members
+  of a cantonal government get their office too (same name and canton).
 
 ## Canton flags
 
@@ -487,12 +536,16 @@ data/
   NR_Mitglieder_2026_DE.xlsx    members of the National Council (www.parlament.ch)
   SR_Mitglieder_2026_DE.xlsx    members of the Council of States (www.parlament.ch)
   wikidata_parliament.json      written by fetch_wikidata.py (portraits of the members of parliament)
+  cantonal_governments.csv      members of the cantonal governments (fetch_cantonal_governments.py)
+  cantonal_governments_manual.csv  completed by hand, with sources (replaces Wikipedia's values)
+  wikidata_cantonal.json        their portraits and the version of the Wikipedia list read
   flags.json                    written by fetch_flags.py (credits of the flags)
 scripts/
   build_data.py                 builds site/data/data.json (CSV + BFS API)
   check_site.py                 checks before deploying (run by the pipeline)
   fetch_wikidata.py             birth dates, languages, portraits (Wikidata)
   fetch_flags.py                canton flags (Wikimedia Commons)
+  fetch_cantonal_governments.py members of the cantonal governments (Wikipedia, Wikidata)
   serve.py                      local web server without browser caching
 site/                           the web app (static files; this folder is published)
   index.html                    page structure (main page)
@@ -521,6 +574,7 @@ site/                           the web app (static files; this folder is publis
   img/                          portraits (written by fetch_wikidata.py; candidates/ too)
   img/flags/                    canton flags (written by fetch_flags.py)
   img/parliament/               portraits of the members of parliament (fetch_wikidata.py)
+  img/cantonal/                 portraits of the members of the cantonal governments
   fonts/                        Inter (woff2) + its licence
 promo/                          LinkedIn video (not published; see promo/README.md)
 .github/workflows/deploy.yml    pipeline: check, then publish (main / beta)
@@ -636,7 +690,7 @@ banner and sends nothing. On beta, events also appear in the DebugView
 | `replace_open` / `replace_edit` | "Ersetzen" / "Bearbeiten" on a card | `councillor`, `council_start` |
 | `replace_mode` | one of the three modes chosen | `mode` (custom, list, best); for best also the profile |
 | `best_select` | another of several best profiles chosen (card) | `variant`, `variants`, profile |
-| `parliamentarian_select` | a member of parliament picked in "Passende Parlamentarier:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
+| `parliamentarian_select` | a member of parliament picked in "Passende Politiker:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
 | `table_page` | another page of a table in the editor | `mode` (list, parliament, best), `page` |
 | `table_sort` | the change column sorted the other way | `mode`, `order` (ascending, descending) |
 | `table_search` | something typed into "Suchen" (once per page view; what was typed is never sent) | `mode` |
@@ -726,6 +780,9 @@ switched off again, remove that section.
 - Members of parliament: Parlamentsdienste, Excel exports of the members of
   the National Council and the Council of States, [www.parlament.ch](https://www.parlament.ch);
   their portraits: Wikidata and Wikimedia Commons
+- Members of the cantonal governments: German Wikipedia, "Liste der amtierenden
+  Mitglieder der Schweizer Kantonsregierungen", and each member's Wikipedia
+  article and Wikidata item (gender, birth date, portrait)
 - Canton flags: [Wikimedia Commons](https://commons.wikimedia.org/), as used in
   the German Wikipedia "Liste der Wappen und Fahnen der Schweizer Kantone"
   (public domain)

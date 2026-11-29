@@ -56,16 +56,21 @@ const strings = {
     modeLabel: "Wie möchten Sie ersetzen?",
     mode_custom: "Selbst zusammenstellen",
     mode_list: "Offizielle Kandidierende",
-    mode_parliament: "Passende Parlamentarier:innen",
+    mode_parliament: "Passende Politiker:innen",
     mode_best: "Bestmögliche Person",
     parliamentIntro: (n) =>
-      `Alle ${n} Mitglieder des National- und Ständerats, sortiert danach, wie stark sie die Gesamtübereinstimmung verändern würden.`,
+      `Alle ${n} Mitglieder des National- und Ständerats und der Kantonsregierungen, sortiert danach, wie stark sie die Gesamtübereinstimmung verändern würden.`,
     parliamentEmpty: "Keine Mitglieder des Parlaments erfasst.",
     // The chamber on a card: "Nationalrätin", "Ständerat"
     chamberMember: (chamber, gender) =>
       ({
         Nationalrat: gender === "female" ? "Nationalrätin" : "Nationalrat",
         Ständerat: gender === "female" ? "Ständerätin" : "Ständerat",
+        // Cantonal governments
+        Regierungsrat: gender === "female" ? "Regierungsrätin" : "Regierungsrat",
+        Staatsrat: gender === "female" ? "Staatsrätin" : "Staatsrat",
+        Minister: gender === "female" ? "Ministerin" : "Minister",
+        Standeskommission: "Mitglied der Standeskommission",
       })[chamber] ?? chamber,
     // The table of official candidates and members of parliament
     tableName: "Name",
@@ -188,6 +193,11 @@ const strings = {
     // "Parlamentsmitglieder: Parlamentsdienste, [Mitglieder des …] (www.parlament.ch)"
     sourceParliament: (source) => `Parlamentsmitglieder: ${source}, `,
     sourceParliamentAfter: (files) => ` (www.parlament.ch; ${files})`,
+    // "Kantonsregierungen: Wikipedia, [Liste der …] (Stand 24. Juli 2026); Personendaten: Wikipedia und Wikidata"
+    sourceCantonal: "Kantonsregierungen: Wikipedia, ",
+    sourceCantonalAfter: (date, byHand) =>
+      ` (Fassung vom ${date}, für Waadt ergänzt); Geschlecht, Geburtsdaten und Porträts: Wikipedia-Artikel der Personen und Wikidata` +
+      (byHand ? `; für ${byHand} Mitglieder ohne genügend Angaben auf Wikipedia: Websites der Kantone und der Personen` : ""),
     dataGenerated: (date) => `Daten aufbereitet am ${date}`,
     creditsTitle: "Bildnachweise",
     creditsIntro:
@@ -195,6 +205,7 @@ const strings = {
     creditsCouncillors: "Mitglieder des Bundesrats",
     creditsCandidates: "Offizielle Kandidierende",
     creditsParliament: "Mitglieder des National- und Ständerats",
+    creditsCantonal: "Mitglieder der Kantonsregierungen",
     creditsFlags: "Kantonsfahnen",
     creditAuthorUnknown: "Urheber unbekannt",
 

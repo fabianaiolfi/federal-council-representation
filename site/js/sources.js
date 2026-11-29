@@ -51,6 +51,12 @@ function renderSources(data) {
     );
     items.push(parliament);
   }
+  // Members of the cantonal governments: the Wikipedia list (the version read)
+  if (data.cantonal?.url) {
+    const cantonal = el("li", null, t("sourceCantonal"));
+    cantonal.append(link(data.cantonal.title, data.cantonal.url), t("sourceCantonalAfter", fmt.date(data.cantonal.date), data.cantonal.completedByHand));
+    items.push(cantonal);
+  }
   items.push(el("li", null, t("sourcePortraits")));
   $("sources-list").replaceChildren(...items);
   $("data-generated").textContent = t("dataGenerated", fmt.date(data.generated));
@@ -70,6 +76,7 @@ function renderCredits(data) {
     [t("creditsCouncillors"), data.councillors.filter((c) => c.portrait).map((c) => creditItem(c.name, c.portrait))],
     [t("creditsCandidates"), (data.candidates ?? []).filter((c) => c.portrait).map((c) => creditItem(c.name, c.portrait))],
     [t("creditsParliament"), (data.parliament?.members ?? []).filter((c) => c.portrait).map((c) => creditItem(c.name, c.portrait))],
+    [t("creditsCantonal"), (data.cantonal?.members ?? []).filter((c) => c.portrait).map((c) => creditItem(c.name, c.portrait))],
     [t("creditsFlags"), Object.values(data.flags ?? {}).map((f) => creditItem(t("cantonFlag", f.canton), f))],
   ];
   $("credits").replaceChildren(

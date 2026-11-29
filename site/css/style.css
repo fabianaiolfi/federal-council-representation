@@ -955,7 +955,7 @@ h2 {
 }
 
 /* The tables of the editor ("Offizielle Kandidierende", "Passende
-   Parlamentarier:innen", "Bestmögliche Person"), sorted by the change in
+   Politiker:innen", "Bestmögliche Person"), sorted by the change in
    the overall score. A click anywhere on a row chooses it; the chosen row
    is grey with a black bar on the left. */
 .people-table {
@@ -1113,7 +1113,7 @@ h2 {
   transform: rotate(180deg);
 }
 
-/* Search in the name header ("Suchen", Passende Parlamentarier:innen):
+/* Search in the name header ("Suchen", Passende Politiker:innen):
    a magnifier, the field and, once there is text, a black × to clear it */
 .table-search {
   display: flex;

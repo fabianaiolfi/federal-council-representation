@@ -20,10 +20,15 @@ Sources:
 
    data/NR_Mitglieder_2026_DE.xlsx and data/SR_Mitglieder_2026_DE.xlsx
    (optional): the members of the National Council and the Council of
-   States, exported from www.parlament.ch ("Passende Parlamentarier:innen").
+   States, exported from www.parlament.ch ("Passende Politiker:innen").
    Used: GenderAsString, PartyName, CantonName (language: the canton's
    majority language), DateOfBirth; only current members (Active = 1).
    Portraits: data/wikidata_parliament.json (scripts/fetch_wikidata.py).
+
+   data/cantonal_governments.csv (optional, scripts/fetch_cantonal_governments.py):
+   the members of the 26 cantonal governments, from Wikipedia and Wikidata;
+   also offered in "Passende Politiker:innen". Only members with gender
+   and birth date. Portraits: data/wikidata_cantonal.json.
 
 3. Federal Statistical Office (FSO / BFS), the population side of every
    comparison. Each comparison uses the population of the time:
@@ -81,6 +86,33 @@ PARLIAMENT_FILES = {
     "Ständerat": ROOT / "data" / "SR_Mitglieder_2026_DE.xlsx",
 }
 PARLIAMENT_WIKIDATA_PATH = ROOT / "data" / "wikidata_parliament.json"
+CANTONAL_PATH = ROOT / "data" / "cantonal_governments.csv"
+CANTONAL_CREDITS_PATH = ROOT / "data" / "wikidata_cantonal.json"
+# Completed by hand, where Wikipedia has not enough information (no article,
+# no birth date): one row per member, with its sources. Its values replace
+# those from Wikipedia for the same canton and name.
+CANTONAL_MANUAL_PATH = ROOT / "data" / "cantonal_governments_manual.csv"
+# Party of a member of a cantonal government (as in the Wikipedia list) ->
+# the party names of the BFS election statistics. There is no parliamentary
+# group to go by: Basel's LDP is the cantonal party of FDP.Die Liberalen
+# Schweiz; the CSP Obwalden counts as the BFS category CSP. Independents
+# ("–", "– (SP)": left the SP; "- (LJS)": Pierre Maudet's own movement)
+# count as "Übrige".
+CANTONAL_PARTIES = {
+    "SP": "SP", "SVP": "SVP", "FDP": "FDP", "Mitte": "Mitte", "Grüne": "GRÜNE", "GLP": "GLP",
+    "EVP": "EVP", "Lega": "Lega", "LDP": "FDP", "CSP OW": "CSP",
+    "–": "Übrige", "– (SP)": "Übrige", "- (LJS)": "Übrige", "parteilos": "Übrige",
+}
+# ... and as shown in the table
+CANTONAL_PARTY_LABELS = {"–": "parteilos", "– (SP)": "parteilos", "- (LJS)": "LJS", "Grüne": "GRÜNE"}
+# The office, by canton: "Staatsrat" in the French-speaking cantons and
+# Ticino, "Minister" in Jura, the "Standeskommission" in Appenzell
+# Innerrhoden, else "Regierungsrat" (shown gendered: "Regierungsrätin")
+CANTONAL_OFFICES = {
+    **{code: "Staatsrat" for code in ("FR", "GE", "NE", "VD", "VS", "TI")},
+    "JU": "Minister",
+    "AI": "Standeskommission",
+}
 # Party of a member of parliament, as the party names of the BFS election
 # statistics (data.json "party"). The six large parties by their PartyName;
 # a member of a small party counts as the party of their parliamentary group
@@ -616,8 +648,11 @@ def load_candidates() -> list[dict]:
     # Chamber, for those who are members of parliament (same name and birth date)
     chambers = {(f"{r['FirstName']} {r['LastName']}", dmy_to_iso(r["DateOfBirth"])): r["chamber"]
                 for r in parliament_rows()}
+    # ... or in a cantonal government (same name and canton)
+    offices = {(r["name"], r["canton"]): CANTONAL_OFFICES.get(r["canton"], "Regierungsrat")
+               for r in cantonal_rows()}
     for c in candidates:
-        c["chamber"] = chambers.get((c["name"], c["birthDate"]))
+        c["chamber"] = chambers.get((c["name"], c["birthDate"])) or offices.get((c["name"], c["cantonCode"]))
     # Portraits (scripts/fetch_wikidata.py)
     wikidata = (json.loads(CANDIDATE_WIKIDATA_PATH.read_text(encoding="utf-8"))
                 if CANDIDATE_WIKIDATA_PATH.exists() else {})
@@ -682,7 +717,7 @@ def parliament_party(row: dict) -> tuple[str | None, str]:
 
 def load_parliamentarians() -> list[dict]:
     """
-    The members of parliament offered in "Passende Parlamentarier:innen".
+    The members of parliament offered in "Passende Politiker:innen".
     Gender, party (as in the BFS statistics; see parliament_party), language
     (the canton's majority language), Grossregion and birth date; unknown
     values stop the script with a message.
@@ -720,6 +755,84 @@ def load_parliamentarians() -> list[dict]:
             member["portrait"]["author"] = tidy_author(p["author"])
         members.append(member)
     return members
+
+
+def cantonal_rows() -> list[dict]:
+    """
+    The rows of data/cantonal_governments.csv (from Wikipedia), completed
+    by data/cantonal_governments_manual.csv: a manual row's values replace
+    Wikipedia's for the same canton and name (empty values are kept from
+    Wikipedia); a manual row for someone not in the list is added.
+    """
+    def read(path):
+        if not path.exists():
+            return []
+        with path.open(encoding="utf-8", newline="") as f:
+            return [{k: (v or "").strip() for k, v in row.items()} for row in csv.DictReader(f)]
+
+    rows = read(CANTONAL_PATH)
+    by_key = {(r["canton"], r["name"]): r for r in rows}
+    for manual in read(CANTONAL_MANUAL_PATH):
+        row = by_key.get((manual["canton"], manual["name"]))
+        if row is None:
+            rows.append(manual)
+        else:
+            row.update({k: v for k, v in manual.items() if v})
+    return rows
+
+
+def load_cantonal_members() -> list[dict]:
+    """
+    The members of the cantonal governments with gender and birth date
+    (the others have not enough information on Wikipedia: see
+    fetch_cantonal_governments.py). Party as in CANTONAL_PARTIES, language
+    the canton's majority language, birth year only -> 1 July.
+    """
+    credits = (json.loads(CANTONAL_CREDITS_PATH.read_text(encoding="utf-8"))["portraits"]
+               if CANTONAL_CREDITS_PATH.exists() else {})
+    members = []
+    for row in sorted(cantonal_rows(), key=lambda r: (r["canton"], r["name"])):
+        if not row["gender"] or not row["birth_date"]:
+            continue
+        code = row["canton"]
+        party = CANTONAL_PARTIES.get(row["party"])
+        if code not in CANTONS or not party or row["gender"] not in ("female", "male"):
+            sys.exit(f"{CANTONAL_PATH.relative_to(ROOT)}: {row['name']}: unknown canton, party or gender "
+                     f"({code}, {row['party']}, {row['gender']}). New party: add it to CANTONAL_PARTIES.")
+        birth = row["birth_date"]
+        if re.fullmatch(r"\d{4}", birth):
+            birth = f"{birth}-07-01"  # only the year is known: assume mid-year
+        member = {
+            "id": f"k{len(members) + 1}",
+            "name": row["name"],
+            "gender": row["gender"],
+            "party": party,
+            "partyLabel": CANTONAL_PARTY_LABELS.get(row["party"], row["party"]),
+            "language": CANTON_LANGUAGE.get(CANTONS[code], "de"),
+            "birthDate": birth,
+            "canton": CANTONS[code],
+            "cantonCode": code,
+            "region": REGION_OF[code],
+            "chamber": CANTONAL_OFFICES.get(code, "Regierungsrat"),
+            "leftOfficeDate": None,
+        }
+        p = credits.get(row["wikidata"])
+        if p:
+            member["portrait"] = {k: p[k] for k in ("image", "source", "author", "license", "licenseUrl")}
+            member["portrait"]["author"] = tidy_author(p["author"])
+        members.append(member)
+    return members
+
+
+def load_cantonal() -> dict:
+    """The members of the cantonal governments, with the source (for the Quellen page)."""
+    source = (json.loads(CANTONAL_CREDITS_PATH.read_text(encoding="utf-8"))["source"]
+              if CANTONAL_CREDITS_PATH.exists() else {})
+    manual = 0
+    if CANTONAL_MANUAL_PATH.exists():
+        with CANTONAL_MANUAL_PATH.open(encoding="utf-8", newline="") as f:
+            manual = sum(1 for _ in csv.DictReader(f))
+    return {**source, "completedByHand": manual, "members": load_cantonal_members()}
 
 
 def load_parliament() -> dict:
@@ -1020,6 +1133,7 @@ def main() -> None:
         "councillors": councillors,
         "candidates": candidates,
         "parliament": load_parliament(),
+        "cantonal": load_cantonal(),
         "flags": load_flags(),
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
