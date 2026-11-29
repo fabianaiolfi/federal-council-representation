@@ -620,9 +620,10 @@ function memberCard(m, v) {
       el("p", "member-name", m.name),
       metaLine("p", "member-meta", partyName(m, day), m)
     );
-    // A member who is leaving: highlighted, with a clear button
+    // A member who is leaving: highlighted, the day they leave, a clear button
     if (canReplace(m, v)) {
       li.classList.add("is-leaving");
+      body.append(el("p", "member-meta", t("leavingOn", fmt.dateShort(m.leftOfficeDate))));
       actions.append(cardButton("replace", m.number, t("replaceButton"), "button button-small"));
     }
     li.append(portrait(m), body);
@@ -933,7 +934,10 @@ function setupReplacements() {
       case "replace":
       case "edit":
         openEditor(number);
-        track(button.dataset.action === "replace" ? "replace_open" : "replace_edit", seatParams(number));
+        track(button.dataset.action === "replace" ? "replace_open" : "replace_edit", {
+          ...seatParams(number),
+          ...(button.dataset.action === "replace" && { method: "card" }),
+        });
         break;
       case "undo":
         track("replace_undo", seatParams(number));
@@ -953,7 +957,7 @@ function setupReplacements() {
  * replaced member's profile, so nothing changes until the user picks
  * something different.
  */
-function openEditor(number) {
+function openEditor(number, { toTop = false } = {}) {
   const c = base.versions[state.index];
   const m = c.members.find((x) => x.number === number);
   const party = base.comparisons.find((x) => x.key === "party");
@@ -975,8 +979,69 @@ function openEditor(number) {
 
   const editor = $("editor");
   editor.hidden = false;
-  editor.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  const behavior = prefersReducedMotion() ? "auto" : "smooth";
+  if (toTop) {
+    // From the box, the intro or a link: the editor's top just below the navigator
+    const top = editor.getBoundingClientRect().top + window.scrollY - $("panel-head").offsetHeight - 16;
+    window.scrollTo({ top, behavior });
+  } else {
+    editor.scrollIntoView({ block: "nearest", behavior });
+  }
   editor.querySelector('.mode-button[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+/**
+ * The call to action above the cards: for each member of today's Council
+ * who has announced their resignation and is not replaced yet, "Guy
+ * Parmelin tritt am 31. Dezember 2026 zurück. Wer soll ihn ersetzen – …?"
+ * and a button that opens the editor. Hidden while the editor is open.
+ */
+function updateCallToAction(v) {
+  const box = $("replace-cta");
+  const changes = state.replacements[state.index] ?? {};
+  const leaving = v.members.filter((m) => canReplace(m, v) && !changes[m.number]);
+  box.hidden = !leaving.length || state.editing !== null;
+  box.replaceChildren(
+    ...leaving.map((m) => {
+      const item = el("div", "replace-cta-item");
+      const text = el("div", "replace-cta-text");
+      text.append(
+        el("p", "replace-cta-title", t("ctaTitle", m.name, fmt.date(m.leftOfficeDate))),
+        el("p", "replace-cta-question", t("ctaQuestion", m.gender))
+      );
+      const button = el("button", "button replace-cta-button");
+      button.type = "button";
+      button.append(t("replaceButton"));
+      button.insertAdjacentHTML(
+        "beforeend",
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
+      );
+      button.addEventListener("click", () => openReplacement("cta", m.number));
+      item.append(text, button);
+      return item;
+    })
+  );
+}
+
+/**
+ * Open the editor for a member of today's Council who is leaving: from the
+ * box above the cards, the intro text ("Jetzt Guy Parmelin ersetzen") or a
+ * link to bundesrat.fyi/#ersetzen. Shows today's Council first if another
+ * one is shown; a member already replaced opens with their replacement.
+ */
+function openReplacement(method, number = null) {
+  if (base.currentIndex < 0) return;
+  if (state.index !== base.currentIndex) goTo(base.currentIndex);
+  const v = computeView();
+  const m = number !== null
+    ? v.version.members.find((x) => x.number === number)
+    : v.version.members.find((x) => canReplace(x, v));
+  if (!m) {
+    $("council-panel").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    return;
+  }
+  openEditor(m.number, { toTop: true });
+  track("replace_open", { ...seatParams(m.number), method });
 }
 
 /**
@@ -996,6 +1061,7 @@ function closeEditor({ refocus = true } = {}) {
   if (number === null) return;
   state.editing = null;
   $("editor").hidden = true;
+  updateCallToAction(computeView()); // the box above the cards may show again
   // Back to the card's "Bearbeiten" button (or "Ersetzen" after an undo)
   if (refocus) document.querySelector(`#council-list button[data-number="${number}"]`)?.focus();
 }
@@ -1698,6 +1764,7 @@ function update() {
   const v = computeView();
   updateNavigator(v);
   updateCouncil(v);
+  updateCallToAction(v);
   updateComparisons(v);
   updateEditor(v);
   renderHistory();
@@ -1746,10 +1813,30 @@ function setupSectionTracking() {
   window.addEventListener("analytics-consent", () => visible.forEach(send));
 }
 
+/**
+ * "#ersetzen" opens the editor for the member who is leaving: links in the
+ * texts ("Jetzt Guy Parmelin ersetzen") and arriving with
+ * bundesrat.fyi/#ersetzen (e.g. from a post). On arrival, the intro text is
+ * loaded first, so the page doesn't move after scrolling to the editor.
+ */
+function setupReplaceLinks(content) {
+  const LINK = "#ersetzen";
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.(`a[href="${LINK}"]`);
+    if (!a) return;
+    e.preventDefault();
+    openReplacement("intro");
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === LINK) openReplacement("link");
+  });
+  if (location.hash === LINK) content.then(() => openReplacement("link"));
+}
+
 async function main() {
   setupStaticText();
   setupAnalytics(); // consent banner; Google Analytics only after consent
-  loadContent(); // longer texts (Markdown), loaded alongside the data
+  const content = loadContent(); // longer texts (Markdown), loaded alongside the data
 
   let data;
   try {
@@ -1770,6 +1857,7 @@ async function main() {
     setupFlagLabels();
     update();
     setupSectionTracking();
+    setupReplaceLinks(content);
   } catch (err) {
     return showError("renderError", err); // e.g. old cached files mixed with new ones
   }

@@ -38,7 +38,12 @@ const strings = {
     councilPeriodCurrent: (from) => `${from}\u00a0– Heute`,
     councilPeriod: (from, to) => `${from}\u00a0– ${to}`,
     // Replacing a member
-    replaceButton: "Ersetzen",
+    replaceButton: "Nachfolge wählen",
+    // On the card of a member who is leaving, and the box above the cards
+    leavingOn: (date) => `Tritt am ${date} zurück`,
+    ctaTitle: (name, date) => `${name} tritt am ${date} zurück.`,
+    ctaQuestion: (gender) =>
+      `Wer soll ${gender === "female" ? "sie" : "ihn"} ersetzen – und wie verändert das die Gesamtübereinstimmung?`,
     editButton: "Bearbeiten",
     undoButton: "Rückgängig",
     newFemale: "Neue Bundesrätin",

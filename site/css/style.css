@@ -672,6 +672,59 @@ h2 {
   background: var(--wash);
 }
 
+/* The call to action above the cards (a member is leaving): in the colour
+   of their card, the question on the left, the button on the right (below
+   it on phones) */
+.replace-cta {
+  margin-top: 1rem;
+  border: 1px solid var(--ink);
+  background: var(--leaving);
+}
+
+.replace-cta-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.replace-cta-item + .replace-cta-item {
+  border-top: 1px solid var(--ink);
+}
+
+.replace-cta-text {
+  flex: 1 1 20rem;
+}
+
+.replace-cta-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.replace-cta-question {
+  margin-top: 0.25rem;
+  color: var(--ink-2);
+}
+
+.replace-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.replace-cta-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: square;
+}
+
 /* A member who has announced their resignation (can be replaced) */
 .member.is-leaving {
   background: var(--leaving);

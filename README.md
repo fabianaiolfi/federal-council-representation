@@ -31,15 +31,33 @@ the seven members, one box per comparison and the history chart.
    tooltips use the full names.
 
    **Replacing a member who is leaving.** A member of today's Council who
-   has announced their resignation is highlighted (light red) and has an
-   "Ersetzen" button. That is
+   has announced their resignation is highlighted (light red), shows the
+   day they leave ("Tritt am 31. Dez. 2026 zurück") and has a
+   "Nachfolge wählen" button. That is
    anyone with a `left_office_date` in the future in
    `data/all_federal_councillors.csv` (currently Guy Parmelin, 31 December
    2026). To offer it for another member, enter the date they leave office
    there and rerun `scripts/build_data.py`. Once the date has passed, they
    are no longer in today's Council and the button disappears with them.
-   Past Councils cannot be changed. The button opens an editor ("Wer
-   ersetzt …?") with four ways to choose the new person:
+   Past Councils cannot be changed.
+
+   Four ways lead to the editor, so the feature isn't missed:
+   - **The box above the cards** (`updateCallToAction`), in the colour of the
+     leaving member's card: "Guy Parmelin tritt am 31. Dezember 2026 zurück.
+     Wer soll ihn ersetzen – und wie verändert das die
+     Gesamtübereinstimmung?" with "Nachfolge wählen →". Only for today's
+     Council, while the seat is not filled and the editor is closed.
+   - **The button on the card.**
+   - **The intro text:** "Jetzt Guy Parmelin ersetzen →" (a Markdown link
+     to `#ersetzen` in `site/content/de/intro.md`; update the name there
+     when someone else is leaving).
+   - **A direct link,** `https://bundesrat.fyi/#ersetzen` (e.g. in a post):
+     the page opens with the editor open, once the intro text has loaded.
+
+   From the box, the intro and the link, today's Council is shown first if
+   another one was, and the editor's top is placed just below the
+   navigator. The editor ("Wer ersetzt …?") has four ways to choose the
+   new person:
 
    - **Selbst zusammenstellen:** set gender, canton, party (the parties
      with at least 1 % in that period's National Council election) and age
@@ -696,7 +714,7 @@ banner and sends nothing. On beta, events also appear in the DebugView
 | `select_council` | another Council is shown | `method` (button, slider, key, chart), `council_start` |
 | `history_focus` | a line pinned / unpinned in the legend of the history chart | `series` (overall, gender, party, language, age, region), `action` (pin, unpin) |
 | `read_more` | "Mehr lesen" / "Weniger" pressed in a text | `text` (e.g. intro), `action` (open, close) |
-| `replace_open` / `replace_edit` | "Ersetzen" / "Bearbeiten" on a card | `councillor`, `council_start` |
+| `replace_open` / `replace_edit` | the editor opened for a leaving member / "Bearbeiten" on a card | `councillor`, `council_start`; for `replace_open` also `method`: card, cta (the box above the cards), intro (the link in the intro text), link (arriving with `#ersetzen`) |
 | `replace_mode` | one of the three modes chosen | `mode` (custom, list, best); for best also the profile |
 | `best_select` | another of several best profiles chosen (card) | `variant`, `variants`, profile |
 | `parliamentarian_select` | a member of parliament picked in "Passende Politiker:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
