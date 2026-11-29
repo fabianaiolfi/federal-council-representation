@@ -14080,6 +14080,221 @@
    }
   ]
  },
+ "cantons": [
+  {
+   "code": "ZH",
+   "name": "Zürich",
+   "region": "zuerich",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "BE",
+   "name": "Bern",
+   "region": "mittelland",
+   "languages": [
+    "de",
+    "fr"
+   ]
+  },
+  {
+   "code": "LU",
+   "name": "Luzern",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "UR",
+   "name": "Uri",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "SZ",
+   "name": "Schwyz",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "OW",
+   "name": "Obwalden",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "NW",
+   "name": "Nidwalden",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "GL",
+   "name": "Glarus",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "ZG",
+   "name": "Zug",
+   "region": "zentralschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "FR",
+   "name": "Freiburg",
+   "region": "mittelland",
+   "languages": [
+    "fr",
+    "de"
+   ]
+  },
+  {
+   "code": "SO",
+   "name": "Solothurn",
+   "region": "mittelland",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "BS",
+   "name": "Basel-Stadt",
+   "region": "nordwestschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "BL",
+   "name": "Basel-Landschaft",
+   "region": "nordwestschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "SH",
+   "name": "Schaffhausen",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "AR",
+   "name": "Appenzell Ausserrhoden",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "AI",
+   "name": "Appenzell Innerrhoden",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "SG",
+   "name": "St. Gallen",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "GR",
+   "name": "Graubünden",
+   "region": "ostschweiz",
+   "languages": [
+    "de",
+    "rm",
+    "it"
+   ]
+  },
+  {
+   "code": "AG",
+   "name": "Aargau",
+   "region": "nordwestschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "TG",
+   "name": "Thurgau",
+   "region": "ostschweiz",
+   "languages": [
+    "de"
+   ]
+  },
+  {
+   "code": "TI",
+   "name": "Tessin",
+   "region": "tessin",
+   "languages": [
+    "it"
+   ]
+  },
+  {
+   "code": "VD",
+   "name": "Waadt",
+   "region": "genfersee",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "code": "VS",
+   "name": "Wallis",
+   "region": "genfersee",
+   "languages": [
+    "fr",
+    "de"
+   ]
+  },
+  {
+   "code": "NE",
+   "name": "Neuenburg",
+   "region": "mittelland",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "code": "GE",
+   "name": "Genf",
+   "region": "genfersee",
+   "languages": [
+    "fr"
+   ]
+  },
+  {
+   "code": "JU",
+   "name": "Jura",
+   "region": "mittelland",
+   "languages": [
+    "fr"
+   ]
+  }
+ ],
  "flags": {
   "ZH": {
    "canton": "Zürich",

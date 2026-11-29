@@ -208,6 +208,14 @@ LANGUAGE_CODES = {
     "Bündnerromanisch": "rm", "Rätoromanisch": "rm", "Rumantsch Grischun": "rm",
 }
 # Majority language of each canton; all other cantons are German-speaking.
+# The official languages of each canton, the majority language first
+# (the editor offers only these when a person is put together). Bern,
+# Fribourg and Valais are bilingual, Graubünden trilingual.
+CANTON_LANGUAGES = {
+    "BE": ["de", "fr"], "FR": ["fr", "de"], "VS": ["fr", "de"], "GR": ["de", "rm", "it"],
+    "VD": ["fr"], "NE": ["fr"], "GE": ["fr"], "JU": ["fr"], "TI": ["it"],
+}
+
 CANTON_LANGUAGE = {
     "Freiburg": "fr", "Genf": "fr", "Jura": "fr", "Neuenburg": "fr",
     "Waadt": "fr", "Wallis": "fr", "Tessin": "it",
@@ -846,6 +854,13 @@ def load_parliament() -> dict:
     }
 
 
+def load_cantons() -> list[dict]:
+    """The 26 cantons for the editor: code, name, Grossregion, languages."""
+    return [{"code": code, "name": name, "region": REGION_OF[code],
+             "languages": CANTON_LANGUAGES.get(code, ["de"])}
+            for code, name in CANTONS.items()]
+
+
 def load_flags() -> dict:
     """Canton flags (scripts/fetch_flags.py): source and licence, for the Quellen page."""
     if not FLAGS_PATH.exists():
@@ -1134,6 +1149,7 @@ def main() -> None:
         "candidates": candidates,
         "parliament": load_parliament(),
         "cantonal": load_cantonal(),
+        "cantons": load_cantons(),
         "flags": load_flags(),
     }
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)

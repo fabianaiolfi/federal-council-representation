@@ -1298,6 +1298,47 @@ h2 {
   outline-offset: 2px;
 }
 
+/* The canton ("Selbst zusammenstellen"): its flag and a list to choose from */
+.canton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.canton-flag .flag {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0;
+  vertical-align: middle;
+}
+
+.canton-select {
+  min-width: 12rem;
+  padding: 0.45rem 2rem 0.45rem 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E")
+    no-repeat right 0.5rem center / 1rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.canton-select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Holds the language field only for a canton with several languages */
+.editor-slot {
+  display: contents;
+}
+
 .editor-age-head {
   display: flex;
   justify-content: space-between;

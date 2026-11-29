@@ -41,9 +41,15 @@ the seven members, one box per comparison and the history chart.
    Past Councils cannot be changed. The button opens an editor ("Wer
    ersetzt …?") with four ways to choose the new person:
 
-   - **Selbst zusammenstellen:** set gender, party (the parties with at
-     least 1 % in that period's National Council election), language and
-     age yourself. Starts with the replaced member's profile.
+   - **Selbst zusammenstellen:** set gender, canton, party (the parties
+     with at least 1 % in that period's National Council election) and age
+     yourself. The canton (a list, with its flag) gives the Grossregion and
+     the language; for a canton with several languages (Bern, Freiburg,
+     Wallis: German and French; Graubünden: German, Romansh, Italian) the
+     language can be chosen among them. Changing the canton keeps the
+     language if it is spoken there, else takes the canton's main language.
+     "Andere Sprache" (not a canton's language) can't be chosen here. Starts
+     with the replaced member's profile (or the person picked before).
    - **Offizielle Kandidierende:** pick a person from
      `data/candidates.csv` (see "Official candidates" below). Their age is
      calculated for the version shown; only people who would have been 18
@@ -62,11 +68,14 @@ the seven members, one box per comparison and the history chart.
      search field ("Suchen"): it filters the rows by name as you type,
      ignoring capitals and accents; the pages then count only the matches.
    - **Bestmögliche Person:** the app tries every combination of gender,
-     party, language, age group and Grossregion for this seat (with the other members as
-     they are) and shows every profile with the highest overall score as
-     a table like the others: Profil ("Frau, 29 Jahre", with a "Neu"
-     square) | Grossregion | Partei | Sprache | Änderung. The first is
-     chosen, another row replaces it. Ages are the middle of the age group.
+     party, canton (and, in a canton with several languages, each of them)
+     and age group for this seat (with the other members as they are) and
+     shows every profile with the highest overall score as a table like the
+     others: Profil ("Frau, 29 Jahre", with a "Neu" square; in a canton with
+     several languages followed by the language, not bold) | Kanton (flag) |
+     Partei | Änderung. The first is chosen, another row replaces it. Ages
+     are the middle of the age group. As with "Selbst zusammenstellen", the
+     language is always one of the canton's.
 
    All three tables work the same way (`choiceTable` in `app.js`): sorted by
    the change, highest first (equal changes in alphabetical order); the
@@ -694,13 +703,13 @@ banner and sends nothing. On beta, events also appear in the DebugView
 | `table_page` | another page of a table in the editor | `mode` (list, parliament, best), `page` |
 | `table_sort` | the change column sorted the other way | `mode`, `order` (ascending, descending) |
 | `table_search` | something typed into "Suchen" (once per page view; what was typed is never sent) | `mode` |
-| `replace_field` | gender, party, language, age or Grossregion changed | `field`, `choice` (age: when the slider is let go) |
+| `replace_field` | gender, party, canton, language or age changed | `field`, `choice` (canton: its code; age: when the slider is let go) |
 | `candidate_select` | a person picked from the list | `candidate`, `party` |
 | `replace_done` | editor closed ("Fertig" or Escape) | `method`, `councillor`, `council_start`, profile, `score_change` |
 | `replace_undo` | "Rückgängig" on a card | `councillor`, `council_start` |
 
 "Profile" means `mode`, `gender`, `party`, `language`, `age`, `age_group`,
-`region`, and `candidate` for a person from the list. `score_change` is the change in
+`region`, `canton`, and `candidate` for a person from the list. `score_change` is the change in
 the overall score of the Council with all replacements, in percentage points,
 compared with the real Council. No parameter says anything about the visitor.
 
@@ -715,7 +724,7 @@ visitors who clicked "Akzeptieren"; all its numbers are about them.
 1. Custom dimensions (scope Event; name = event parameter): `candidate`,
    `party`, `gender`, `language`, `age_group`, `region`, `mode`, `field`,
    `choice`, `method`, `councillor`, `council_start`, `series`, `action`,
-   `text`, `section`, `parliamentarian`, `chamber`, `order`. Custom
+   `text`, `section`, `parliamentarian`, `chamber`, `order`, `canton`. Custom
    metrics: `score_change`, `age`, `variant`, `variants`, `rank`, `page`. They are filled from the day they are created, not before.
 2. Admin → Data streams → the stream → Enhanced measurement: page views,
    scrolls and outbound clicks on; form interactions off (the editor's

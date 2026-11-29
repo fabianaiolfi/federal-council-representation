@@ -98,6 +98,7 @@ function profileParams(choice) {
     age: choice.age,
     age_group: group?.key ?? "",
     region: choice.region,
+    canton: choice.cantonCode ?? "",
     ...(choice.name && { candidate: choice.name }),
   };
 }
@@ -166,6 +167,8 @@ function computeBase(data, today) {
     versions,
     currentIndex,
     candidates: data.candidates ?? [], // people for "Offizielle Kandidierende"
+    // The 26 cantons for the editor: code, name, Grossregion, languages
+    cantons: data.cantons ?? [],
     // "Passende Politiker:innen": the members of both chambers and of
     // the cantonal governments
     parliamentarians: [...(data.parliament?.members ?? []), ...(data.cantonal?.members ?? [])],
@@ -195,13 +198,28 @@ function newMember(m, choice, day) {
     language: choice.language,
     region: choice.region,
     cantonCode: choice.cantonCode ?? null, // known for a person from the list only
-    canton: person?.canton ?? null,
+    canton: person?.canton ?? (choice.cantonCode ? cantonOf(choice.cantonCode)?.name : null) ?? null,
     partyLabel: person?.partyLabel ?? null, // a member of parliament's own party ("EDU")
     parties: choice.party ? [{ party: choice.party, from: null }] : m.parties,
     age: choice.age,
     birthDate: `${String(Number(day.slice(0, 4)) - choice.age).padStart(4, "0")}${day.slice(4)}`,
     portrait: person?.portrait ?? null,
   };
+}
+
+/** A canton by its code ("VD"): { code, name, region, languages } */
+const cantonOf = (code) => base.cantons.find((c) => c.code === code);
+
+/**
+ * The canton of a profile, and what follows from it: the Grossregion, and
+ * the language if the profile's one isn't spoken there (the canton's main
+ * language instead).
+ */
+function setCanton(choice, code) {
+  const canton = cantonOf(code);
+  choice.cantonCode = code;
+  choice.region = canton.region;
+  if (!canton.languages.includes(choice.language)) choice.language = canton.languages[0];
 }
 
 /** Everything that is shown for the current `state`. */
@@ -940,14 +958,17 @@ function openEditor(number) {
   const m = c.members.find((x) => x.number === number);
   const party = base.comparisons.find((x) => x.key === "party");
   const changes = (state.replacements[state.index] ??= {});
-  changes[number] ??= {
-    mode: "custom",
-    gender: m.gender,
-    party: party.choices(c.day) ? partyOn(m, c.day) : null,
-    language: m.language,
-    age: ageOn(m.birthDate, c.day),
-    region: m.region,
-  };
+  if (!changes[number]) {
+    changes[number] = {
+      mode: "custom",
+      gender: m.gender,
+      party: party.choices(c.day) ? partyOn(m, c.day) : null,
+      language: m.language,
+      age: ageOn(m.birthDate, c.day),
+    };
+    // The replaced member's canton (its Grossregion; its language if theirs isn't spoken there)
+    setCanton(changes[number], m.cantonCode);
+  }
   state.editing = number;
   renderEditor();
   update();
@@ -979,11 +1000,14 @@ function closeEditor({ refocus = true } = {}) {
   if (refocus) document.querySelector(`#council-list button[data-number="${number}"]`)?.focus();
 }
 
-/** One group of options (gender, party, language, Grossregion) as radio "chips". */
-function chipField(cmp, choice, day) {
+/**
+ * One group of options (gender, party, language) as radio "chips".
+ * `only`: offer just these options (the languages of the chosen canton).
+ */
+function chipField(cmp, choice, day, only = null) {
   const fieldset = el("fieldset", "editor-field");
   fieldset.append(el("legend", null, cmp.title));
-  let options = cmp.choices(day);
+  let options = only ?? cmp.choices(day);
   if (!options) {
     fieldset.append(el("p", "editor-note", t("editorNoParty")));
     return fieldset;
@@ -1056,8 +1080,7 @@ function makeCustom(choice) {
   delete choice.name;
   delete choice.personId;
   delete choice.parliamentarianId;
-  delete choice.cantonCode;
-  delete choice.variant;
+  delete choice.variant; // the canton stays: it is part of the profile
   for (const button of $("editor").querySelectorAll(".mode-button")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === "custom"));
   }
@@ -1101,8 +1124,8 @@ function setMode(mode) {
 }
 
 /**
- * Every profile for this seat (gender × party × language × age group ×
- * Grossregion) that
+ * Every profile for this seat (gender × party × canton × age group; in a
+ * canton with several languages, each of them) that
  * gives the highest overall score, with the other members as they are
  * (including the user's other replacements). Ages: the middle of each group.
  */
@@ -1123,10 +1146,10 @@ function bestProfiles() {
   let profiles = [];
   for (const gender of byKey.gender.choices(day))
     for (const party of parties)
-      for (const language of byKey.language.choices(day))
-        for (const age of ages)
-          for (const region of byKey.region.choices(day)) {
-            const profile = { gender, party, language, age, region };
+      for (const canton of base.cantons)
+        for (const language of canton.languages)
+          for (const age of ages) {
+            const profile = { gender, party, language, age, region: canton.region, cantonCode: canton.code };
             const members = [...others, newMember(seat, profile, day)];
             const score = average(base.comparisons.map((cmp) => evaluate(cmp, members, day)));
             if (score > best + 1e-9) {
@@ -1145,17 +1168,71 @@ function applyBest(choice, variant) {
   delete choice.name;
   delete choice.personId;
   delete choice.parliamentarianId;
-  delete choice.cantonCode;
-  Object.assign(choice, profiles[k], { mode: "best", variant: k, variants: profiles.length });
+  Object.assign(choice, profiles[k], { mode: "best", variant: k, variants: profiles.length }); // with its canton
 }
 
-/** Mode "Selbst zusammenstellen": the five fields. */
+/**
+ * Mode "Selbst zusammenstellen": gender, canton, party, age. The canton
+ * gives the Grossregion and the language; for a canton with several
+ * languages (Bern, Freiburg, Wallis, Graubünden) the language can be
+ * chosen among them.
+ */
 function customPanel(choice, day) {
   const fields = el("div", "editor-fields");
-  for (const cmp of base.comparisons) {
-    fields.append(cmp.key === "age" ? ageField(choice) : chipField(cmp, choice, day));
-  }
+  const byKey = Object.fromEntries(base.comparisons.map((cmp) => [cmp.key, cmp]));
+  // The language field: only for a canton with several languages
+  const languageSlot = el("div", "editor-slot");
+  const showLanguages = () => {
+    const languages = cantonOf(choice.cantonCode)?.languages ?? [];
+    languageSlot.replaceChildren(...(languages.length > 1 ? [chipField(byKey.language, choice, day, languages)] : []));
+  };
+  fields.append(
+    chipField(byKey.gender, choice, day),
+    cantonField(choice, showLanguages),
+    languageSlot, // right after the canton it depends on
+    chipField(byKey.party, choice, day),
+    ageField(choice)
+  );
+  showLanguages();
   return fields;
+}
+
+/**
+ * The canton, as a list to choose from (alphabetical), with its flag next
+ * to it. Changing it sets the Grossregion and, if needed, the language.
+ */
+function cantonField(choice, onChange) {
+  const field = el("div", "editor-field");
+  const id = "editor-canton";
+  const label = el("label", "editor-label", t("editorCanton"));
+  label.htmlFor = id;
+  const select = el("select", "canton-select");
+  select.id = id;
+  const cantons = [...base.cantons].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  for (const canton of cantons) {
+    const option = el("option", null, canton.name);
+    option.value = canton.code;
+    option.selected = canton.code === choice.cantonCode;
+    select.append(option);
+  }
+  const row = el("div", "canton-row");
+  const flagSlot = el("span", "canton-flag");
+  const showFlag = () => {
+    const canton = cantonOf(choice.cantonCode);
+    flagSlot.replaceChildren(cantonFlag(canton.code, canton.name));
+  };
+  select.addEventListener("change", () => {
+    setCanton(choice, select.value);
+    makeCustom(choice);
+    showFlag();
+    onChange();
+    update();
+    track("replace_field", { field: "canton", choice: select.value });
+  });
+  showFlag();
+  row.append(flagSlot, select);
+  field.append(label, row);
+  return field;
 }
 
 /**
@@ -1507,9 +1584,9 @@ function parliamentPanel(choice, day) {
 
 /**
  * Mode "Bestmögliche Person": every profile that raises the overall score
- * the most, as a table like the others: Profil ("Frau, 29 Jahre") |
- * Grossregion | Partei | Sprache | Änderung. Choosing a row makes it the
- * new member.
+ * the most, as a table like the others: Profil ("Frau, 29 Jahre"; in a
+ * canton with several languages followed by the language) | Kanton (flag) |
+ * Partei | Änderung. Choosing a row makes it the new member.
  */
 function bestPanel(choice) {
   const panel = el("div", "editor-fields");
@@ -1520,18 +1597,18 @@ function bestPanel(choice) {
   const change = seatChange(profiles[0], day); // the same for all of them
 
   const rows = profiles.map((profile, k) => {
-    const region = byKey.region.choiceLabel(profile.region);
+    const canton = cantonOf(profile.cantonCode);
     const party = profile.party ? byKey.party.choiceLabel(profile.party) : "–";
-    const language =
-      profile.language === "other" ? t("languageName_otherSingular") : byKey.language.longLabel(profile.language);
     const avatar = el("span", `avatar avatar-${profile.gender} avatar-new`, t("newShort"));
     avatar.setAttribute("aria-hidden", "true");
     return {
       id: String(k),
       name: t("bestName", byKey.gender.choiceLabel(profile.gender), profile.age), // "Frau, 29 Jahre"
+      // Bern, Freiburg, Wallis, Graubünden: which of the canton's languages
+      suffix: canton.languages.length > 1 ? t(`languageName_${profile.language}`) : null,
       picture: avatar,
-      cells: [region, party, language],
-      meta: [[region, party, language].join(" · ")],
+      cells: [cantonFlag(canton.code, canton.name), party],
+      meta: [cantonFlag(canton.code, canton.name), party], // phones: under the name
       change,
       choose: () => {
         applyBest(choice, k);
@@ -1547,9 +1624,8 @@ function bestPanel(choice) {
       mode: "best",
       nameLabel: t("tableProfile"),
       columns: [
-        { label: t("tableRegion"), className: "col-text" },
+        { label: t("tableCanton"), className: "col-flag" },
         { label: t("tableParty"), className: "col-party" },
-        { label: t("tableLanguage"), className: "col-text" },
       ],
       rows,
       selectedId: String(choice.variant),

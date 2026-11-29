@@ -53,6 +53,7 @@ const strings = {
         ? "unverändert gegenüber dem aktuellen Bundesrat"
         : `${points} Prozentpunkte gegenüber dem aktuellen Bundesrat`,
     editorDone: "Fertig",
+    editorCanton: "Kanton",
     modeLabel: "Wie möchten Sie ersetzen?",
     mode_custom: "Selbst zusammenstellen",
     mode_list: "Offizielle Kandidierende",
