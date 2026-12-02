@@ -106,8 +106,8 @@ const strings = {
       "Keine der offiziellen Kandidierenden war zu dieser Zeit mindestens 18 Jahre alt.",
     bestIntro: (n) =>
       n === 1
-        ? "Die Website hat alle Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch der Sprache), Partei und Altersgruppe durchgerechnet. Mit dieser Person wäre die Gesamtübereinstimmung am höchsten."
-        : `Die Website hat alle Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch der Sprache), Partei und Altersgruppe durchgerechnet. Mit diesen ${n} Personen wäre die Gesamtübereinstimmung am höchsten, mit allen gleich hoch. Wähle eine aus.`,
+        ? "Unter allen Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch Sprache), Partei und Altersgruppe ergibt diese Person die höchste Gesamtübereinstimmung."
+        : `Unter allen Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch Sprache), Partei und Altersgruppe ergeben diese ${n} Personen die höchste Gesamtübereinstimmung, alle gleich hoch. Wähle eine aus.`,
     bestName: (gender, age) => `${gender}, ${age} Jahre`, // a card in "Bestmögliche Person"
     councilWarning:
       "Hinweis: Für heute ist kein vollständiger Bundesrat erfasst. Die Daten sind möglicherweise nicht aktuell.",
