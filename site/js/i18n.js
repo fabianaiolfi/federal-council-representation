@@ -203,11 +203,12 @@ const strings = {
     sourcePortraits: "Porträts und Kantonsfahnen: Wikimedia Commons (Bildnachweise unten)",
     // "Parlamentsmitglieder: Parlamentsdienste, [Mitglieder des …] (www.parlament.ch)"
     sourceParliament: (source) => `Parlamentsmitglieder: ${source}, `,
-    sourceParliamentAfter: (files) => ` (www.parlament.ch; ${files})`,
+    sourceParliamentAfter: (files) =>
+      ` (www.parlament.ch; ${files}); Sprachen: Wikidata, in mehrsprachigen Kantonen von Hand ergänzt`,
     // "Kantonsregierungen: Wikipedia, [Liste der …] (Stand 24. Juli 2026); Personendaten: Wikipedia und Wikidata"
     sourceCantonal: "Kantonsregierungen: Wikipedia, ",
     sourceCantonalAfter: (date, byHand) =>
-      ` (Fassung vom ${date}, für Waadt ergänzt); Geschlecht, Geburtsdaten und Porträts: Wikipedia-Artikel der Personen und Wikidata` +
+      ` (Fassung vom ${date}, für Waadt ergänzt); Geschlecht, Geburtsdaten und Porträts: Wikipedia-Artikel der Personen und Wikidata; Sprachen: Wikidata` +
       (byHand ? `; für ${byHand} Mitglieder ohne genügend Angaben auf Wikipedia: Websites der Kantone und der Personen` : ""),
     dataGenerated: (date) => `Daten aufbereitet am ${date}`,
     creditsTitle: "Bildnachweise",
