@@ -169,7 +169,7 @@ function computeBase(data, today) {
     candidates: data.candidates ?? [], // people for "Offizielle Kandidierende"
     // The 26 cantons for the editor: code, name, Grossregion, languages
     cantons: data.cantons ?? [],
-    // "Passende Politiker:innen": the members of both chambers and of
+    // "Weitere Politiker:innen": the members of both chambers and of
     // the cantonal governments
     parliamentarians: [...(data.parliament?.members ?? []), ...(data.cantonal?.members ?? [])],
     ageGroups: data.age.groups,
@@ -993,7 +993,7 @@ function openEditor(number, { toTop = false } = {}) {
 /**
  * The call to action above the cards: for each member of today's Council
  * who has announced their resignation and is not replaced yet, "Guy
- * Parmelin tritt am 31. Dezember 2026 zurück. Wer soll ihn ersetzen – …?"
+ * Parmelin tritt am 31. Dezember 2026 zurück. Bestimme, wer ihn ersetzt …"
  * and a button that opens the editor. Hidden while the editor is open.
  */
 function updateCallToAction(v) {
@@ -1017,7 +1017,7 @@ function updateCallToAction(v) {
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
       );
       button.addEventListener("click", () => openReplacement("cta", m.number));
-      item.append(text, button);
+      item.append(portrait(m), text, button);
       return item;
     })
   );
@@ -1253,6 +1253,7 @@ function customPanel(choice, day) {
     languageSlot.replaceChildren(...(languages.length > 1 ? [chipField(byKey.language, choice, day, languages)] : []));
   };
   fields.append(
+    el("p", "editor-note", t("customIntro")),
     chipField(byKey.gender, choice, day),
     cantonField(choice, showLanguages),
     languageSlot, // right after the canton it depends on
@@ -1285,7 +1286,9 @@ function cantonField(choice, onChange) {
   const flagSlot = el("span", "canton-flag");
   const showFlag = () => {
     const canton = cantonOf(choice.cantonCode);
-    flagSlot.replaceChildren(cantonFlag(canton.code, canton.name));
+    const flag = cantonFlag(canton.code, canton.name);
+    delete flag.dataset.canton; // no hover label: the list next to it names the canton
+    flagSlot.replaceChildren(flag);
   };
   select.addEventListener("change", () => {
     setCanton(choice, select.value);
@@ -1582,6 +1585,8 @@ function listPanel(choice, day) {
     return panel;
   }
   const hasParties = Boolean(base.comparisons.find((cmp) => cmp.key === "party").choices(day));
+  const seat = base.versions[state.index].members.find((m) => m.number === state.editing);
+  panel.append(el("p", "editor-note", t("listIntro", people.length, partyName(seat, day), seat.name)));
   const onChoose = (profile, person) => {
     Object.assign(choice, profile);
     delete choice.parliamentarianId;
@@ -1604,7 +1609,7 @@ function listPanel(choice, day) {
 }
 
 /**
- * Mode "Passende Politiker:innen": every member of the National
+ * Mode "Weitere Politiker:innen": every member of the National
  * Council and the Council of States still in office, as a table sorted by
  * the change in the overall score (the best fits first), in pages.
  */

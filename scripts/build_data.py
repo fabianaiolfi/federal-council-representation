@@ -20,14 +20,14 @@ Sources:
 
    data/NR_Mitglieder_2026_DE.xlsx and data/SR_Mitglieder_2026_DE.xlsx
    (optional): the members of the National Council and the Council of
-   States, exported from www.parlament.ch ("Passende Politiker:innen").
+   States, exported from www.parlament.ch ("Weitere Politiker:innen").
    Used: GenderAsString, PartyName, CantonName (language: the canton's
    majority language), DateOfBirth; only current members (Active = 1).
    Portraits: data/wikidata_parliament.json (scripts/fetch_wikidata.py).
 
    data/cantonal_governments.csv (optional, scripts/fetch_cantonal_governments.py):
    the members of the 26 cantonal governments, from Wikipedia and Wikidata;
-   also offered in "Passende Politiker:innen". Only members with gender
+   also offered in "Weitere Politiker:innen". Only members with gender
    and birth date. Portraits: data/wikidata_cantonal.json.
 
 3. Federal Statistical Office (FSO / BFS), the population side of every
@@ -725,7 +725,7 @@ def parliament_party(row: dict) -> tuple[str | None, str]:
 
 def load_parliamentarians() -> list[dict]:
     """
-    The members of parliament offered in "Passende Politiker:innen".
+    The members of parliament offered in "Weitere Politiker:innen".
     Gender, party (as in the BFS statistics; see parliament_party), language
     (the canton's majority language), Grossregion and birth date; unknown
     values stop the script with a message.

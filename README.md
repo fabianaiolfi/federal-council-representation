@@ -31,9 +31,9 @@ the seven members, one box per comparison and the history chart.
    tooltips use the full names.
 
    **Replacing a member who is leaving.** A member of today's Council who
-   has announced their resignation is highlighted (light red), shows the
-   day they leave ("Tritt am 31. Dez. 2026 zurück") and has a
-   "Nachfolge wählen" button. That is
+   has announced their resignation shows the day they leave ("Tritt am
+   31. Dez. 2026 zurück") and has a "Nachfolge bestimmen" button (on a white
+   card like everyone else's). That is
    anyone with a `left_office_date` in the future in
    `data/all_federal_councillors.csv` (currently Guy Parmelin, 31 December
    2026). To offer it for another member, enter the date they leave office
@@ -42,11 +42,11 @@ the seven members, one box per comparison and the history chart.
    Past Councils cannot be changed.
 
    Four ways lead to the editor, so the feature isn't missed:
-   - **The box above the cards** (`updateCallToAction`), in the colour of the
-     leaving member's card: "Guy Parmelin tritt am 31. Dezember 2026 zurück.
-     Wer soll ihn ersetzen – und wie verändert das die
-     Gesamtübereinstimmung?" with "Nachfolge wählen →". Only for today's
-     Council, while the seat is not filled and the editor is closed.
+   - **The box above the cards** (`updateCallToAction`), light red, with the
+     leaving member's portrait: "Guy Parmelin tritt am 31. Dezember 2026
+     zurück. Bestimme, wer ihn ersetzt und wie sich dadurch die
+     Gesamtübereinstimmung verändert." with "Nachfolge bestimmen →". Only for
+     today's Council, while the seat is not filled and the editor is closed.
    - **The button on the card.**
    - **The intro text:** "Jetzt Guy Parmelin ersetzen →" (a Markdown link
      to `#ersetzen` in `site/content/de/intro.md`; update the name there
@@ -57,7 +57,7 @@ the seven members, one box per comparison and the history chart.
    From the box, the intro and the link, today's Council is shown first if
    another one was, and the editor's top is placed just below the
    navigator. The editor ("Wer ersetzt …?") has four ways to choose the
-   new person:
+   new person, each starting with a short description of what it does:
 
    - **Selbst zusammenstellen:** set gender, canton, party (the parties
      with at least 1 % in that period's National Council election) and age
@@ -72,7 +72,7 @@ the seven members, one box per comparison and the history chart.
      `data/candidates.csv` (see "Official candidates" below). Their age is
      calculated for the version shown; only people who would have been 18
      or older are offered. The new member's card shows their portrait.
-   - **Passende Politiker:innen:** all members of the National Council
+   - **Weitere Politiker:innen:** all members of the National Council
      and the Council of States still in office, and the members of the
      cantonal governments (see "Members of parliament" and "Members of the
      cantonal governments" below).
@@ -139,7 +139,7 @@ The footer of every page links to three more pages, in this order:
 **Kontakt** (`kontakt.html`), **Quellen** (`quellen.html`: data sources
 and picture credits, built from `data/data.json`) and the
 **Datenschutzerklärung** (`datenschutz.html`), then "Cookie-Einstellungen".
-Each page has a "Zurück zur Übersicht" link at the top. The email address on these pages is protected from spam bots (`js/email.js`): the
+Each page has a "Zurück zu bundesrat.fyi" link at the top. The email address on these pages is protected from spam bots (`js/email.js`): the
 page shows "name [at] domain" and puts the real address together only when
 it is clicked.
 
@@ -269,7 +269,7 @@ several people share the name) and saves the picture as
 initials. Pictures already there are kept, so a photo cropped by hand
 stays (Pierre Alain Schnegg: head and shoulders cut from a CC0 event photo).
 
-## Members of parliament ("Passende Politiker:innen")
+## Members of parliament ("Weitere Politiker:innen")
 
 The members of both chambers come from two Excel files exported from
 [www.parlament.ch](https://www.parlament.ch): `data/NR_Mitglieder_2026_DE.xlsx`
@@ -717,7 +717,7 @@ banner and sends nothing. On beta, events also appear in the DebugView
 | `replace_open` / `replace_edit` | the editor opened for a leaving member / "Bearbeiten" on a card | `councillor`, `council_start`; for `replace_open` also `method`: card, cta (the box above the cards), intro (the link in the intro text), link (arriving with `#ersetzen`) |
 | `replace_mode` | one of the three modes chosen | `mode` (custom, list, best); for best also the profile |
 | `best_select` | another of several best profiles chosen (card) | `variant`, `variants`, profile |
-| `parliamentarian_select` | a member of parliament picked in "Passende Politiker:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
+| `parliamentarian_select` | a member of parliament picked in "Weitere Politiker:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
 | `table_page` | another page of a table in the editor | `mode` (list, parliament, best), `page` |
 | `table_sort` | the change column sorted the other way | `mode`, `order` (ascending, descending) |
 | `table_search` | something typed into "Suchen" (once per page view; what was typed is never sent) | `mode` |

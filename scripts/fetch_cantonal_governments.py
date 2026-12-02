@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Collect the members of the 26 cantonal governments from Wikipedia, for
-"Passende Politiker:innen".
+"Weitere Politiker:innen".
 
     python3 scripts/fetch_cantonal_governments.py   # then: python3 scripts/build_data.py
 

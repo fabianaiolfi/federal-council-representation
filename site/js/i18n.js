@@ -38,12 +38,12 @@ const strings = {
     councilPeriodCurrent: (from) => `${from}\u00a0– Heute`,
     councilPeriod: (from, to) => `${from}\u00a0– ${to}`,
     // Replacing a member
-    replaceButton: "Nachfolge wählen",
+    replaceButton: "Nachfolge bestimmen",
     // On the card of a member who is leaving, and the box above the cards
     leavingOn: (date) => `Tritt am ${date} zurück`,
     ctaTitle: (name, date) => `${name} tritt am ${date} zurück.`,
     ctaQuestion: (gender) =>
-      `Wer soll ${gender === "female" ? "sie" : "ihn"} ersetzen – und wie verändert das die Gesamtübereinstimmung?`,
+      `Bestimme, wer ${gender === "female" ? "sie" : "ihn"} ersetzt und wie sich dadurch die Gesamtübereinstimmung verändert.`,
     editButton: "Bearbeiten",
     undoButton: "Rückgängig",
     newFemale: "Neue Bundesrätin",
@@ -62,7 +62,12 @@ const strings = {
     modeLabel: "Wie möchten Sie ersetzen?",
     mode_custom: "Selbst zusammenstellen",
     mode_list: "Offizielle Kandidierende",
-    mode_parliament: "Passende Politiker:innen",
+    mode_parliament: "Weitere Politiker:innen",
+    // Below the four ways to replace a member: what each one does
+    customIntro:
+      "Stelle eine Person selbst zusammen: Geschlecht, Kanton, Partei und Alter. Die Sprache ergibt sich aus dem Kanton; in einem mehrsprachigen Kanton kannst du sie wählen.",
+    listIntro: (n, party, name) =>
+      `Diese ${n} Personen haben sich der ${party}-Bundeshausfraktion offiziell für die Nachfolge von ${name} zur Verfügung gestellt.`,
     mode_best: "Bestmögliche Person",
     parliamentIntro: (n) =>
       `Alle ${n} Mitglieder des National- und Ständerats und der Kantonsregierungen, sortiert danach, wie stark sie die Gesamtübereinstimmung verändern würden.`,
@@ -101,8 +106,8 @@ const strings = {
       "Keine der offiziellen Kandidierenden war zu dieser Zeit mindestens 18 Jahre alt.",
     bestIntro: (n) =>
       n === 1
-        ? "Die Person, welche die Gesamtübereinstimmung so stark wie möglich erhöht:"
-        : `${n} Personen erhöhen die Gesamtübereinstimmung gleich stark. Wählen Sie eine aus:`,
+        ? "Die Website hat alle Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch der Sprache), Partei und Altersgruppe durchgerechnet. Mit dieser Person wäre die Gesamtübereinstimmung am höchsten."
+        : `Die Website hat alle Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch der Sprache), Partei und Altersgruppe durchgerechnet. Mit diesen ${n} Personen wäre die Gesamtübereinstimmung am höchsten, mit allen gleich hoch. Wähle eine aus.`,
     bestName: (gender, age) => `${gender}, ${age} Jahre`, // a card in "Bestmögliche Person"
     councilWarning:
       "Hinweis: Für heute ist kein vollständiger Bundesrat erfasst. Die Daten sind möglicherweise nicht aktuell.",
@@ -181,7 +186,7 @@ const strings = {
     sourcesLink: "Quellen",
     privacyLink: "Datenschutzerklärung",
     contactLink: "Kontakt",
-    backHome: "Zurück zur Übersicht",
+    backHome: "Zurück zu bundesrat.fyi",
     cantonFlag: (canton) => `Kanton ${canton}`, // the flag on a card (for screen readers)
     readLess: "Weniger", // hides the text again that "Mehr lesen" (+++ in the Markdown) showed
 

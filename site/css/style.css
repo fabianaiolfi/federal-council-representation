@@ -682,21 +682,35 @@ h2 {
 }
 
 .replace-cta-item {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
+  gap: 1rem 1.25rem;
   padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+/* The leaving member's portrait, on the left */
+.replace-cta .portrait {
+  width: 3.75rem;
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+
+@media (max-width: 36rem) {
+  .replace-cta-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .replace-cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 .replace-cta-item + .replace-cta-item {
   border-top: 1px solid var(--ink);
 }
 
-.replace-cta-text {
-  flex: 1 1 20rem;
-}
 
 .replace-cta-title {
   font-size: 1.125rem;
@@ -725,10 +739,6 @@ h2 {
   stroke-linecap: square;
 }
 
-/* A member who has announced their resignation (can be replaced) */
-.member.is-leaving {
-  background: var(--leaving);
-}
 
 .avatar-new {
   font-size: 0.75rem;
@@ -1007,7 +1017,7 @@ h2 {
   justify-self: start;
 }
 
-/* The tables of the editor ("Offizielle Kandidierende", "Passende
+/* The tables of the editor ("Offizielle Kandidierende", "Weitere
    Politiker:innen", "Bestmögliche Person"), sorted by the change in
    the overall score. A click anywhere on a row chooses it; the chosen row
    is grey with a black bar on the left. */
@@ -1166,7 +1176,7 @@ h2 {
   transform: rotate(180deg);
 }
 
-/* Search in the name header ("Suchen", Passende Politiker:innen):
+/* Search in the name header ("Suchen", Weitere Politiker:innen):
    a magnifier, the field and, once there is text, a black × to clear it */
 .table-search {
   display: flex;
@@ -1772,7 +1782,7 @@ h2 {
   font-size: 1rem;
 }
 
-/* "Zurück zur Übersicht": a plain link, below the boxes and above the title */
+/* "Zurück zu bundesrat.fyi": a plain link, below the boxes and above the title */
 .back-link {
   margin-top: 2.25rem;
 }
