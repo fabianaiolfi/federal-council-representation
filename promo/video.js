@@ -1,9 +1,11 @@
 /**
  * video.js — a self-playing animation (10 seconds, loops seamlessly) for a
- * LinkedIn video: how the Gesamtübereinstimmung would change if Guy
- * Parmelin were replaced by one of the SVP's two official candidates
- * (Zweierticket) or by the Greens' Sprengkandidatin, and that almost 400
- * more politicians can be chosen on the website.
+ * LinkedIn video: Guy Parmelin's box is swiped away (right to left), and
+ * many politicians the website offers pass by quickly, each with the
+ * Gesamtübereinstimmung if they replaced him. The swiping stops at the
+ * SVP's Zweierticket (Thomas Aeschi, then Michael Graber), then at the
+ * Greens' Sprengkandidatin Delphine Klopfenstein Broggini, then back at
+ * Parmelin.
  *
  * The numbers are calculated from site/data/data.json with the website's
  * own building blocks (the five comparisons, the versions of the Council,
@@ -13,8 +15,8 @@
  *
  * Everything on screen is a function of the time t (seconds): render(t).
  * The first and the last frame are the same (today's value, Guy Parmelin),
- * so the video can play in a loop; the first frame also works as a still. Keys: Space plays / pauses, R goes back to the
- * start, ← → step by one second. URL parameters: ?t=4.5 shows that moment,
+ * so the video can play in a loop; the first frame also works as a still.
+ * Keys: Space plays / pauses, R goes back to the start, ← → step by one second. URL parameters: ?t=4.5 shows that moment,
  * ?play starts at once, ?today=2026-11-19 calculates for that day
  * (default: today).
  */
@@ -28,25 +30,37 @@ const SITE = "../site/";
 const DURATION = 10;
 
 /**
- * The people shown, in this order, and the line above each name. Names as
- * in the website's data: official candidates (data/candidates.csv), members
- * of the Federal Assembly or of a cantonal government ("Weitere
+ * Where the swiping stops, in this order, and the line above each name.
+ * Names as in the website's data: official candidates (data/candidates.csv),
+ * members of the Federal Assembly or of a cantonal government ("Weitere
  * Politiker:innen").
  */
-const PEOPLE = [
+const STOPS = [
   { name: "Thomas Aeschi", tag: "SVP-Zweierticket" },
   { name: "Michael Graber", tag: "SVP-Zweierticket" },
   { name: "Delphine Klopfenstein Broggini", tag: "Sprengkandidatin" },
 ];
 
+/**
+ * The runs of swiping: when they start and end (seconds) and how many
+ * politicians pass by on the way (more in the same time = faster). Each
+ * run ends at the next stop; the last one at Parmelin.
+ */
+const RUNS = [
+  { from: 0.8, to: 2.0, count: 10 },
+  { from: 3.4, to: 4.5, count: 14 },
+  { from: 5.9, to: 7.1, count: 18 },
+  { from: 8.7, to: 9.7, count: 8 },
+];
+
+/** Space between two boxes while they are swiped (px) */
+const GAP = 48;
+
+/** Which politicians pass by: always the same (seeded); change for others */
+const SEED = 26;
+
 /** The line below the person: the other people the website offers */
 const MORE = "Und fast 400 weitere Politiker:innen zur Auswahl";
-
-/** When each person takes Guy Parmelin's place (seconds) */
-const STEPS = [1.8, 4.0, 6.2];
-
-/** When the video goes back to the start (Parmelin, today's value) */
-const END = 8.8;
 
 /** One beat of the arrow after the address (seconds; must divide DURATION) */
 const PULSE = 2.5;
@@ -70,7 +84,8 @@ function average(results) {
 
 /**
  * Today's Council, the member who is leaving (left_office_date in the
- * future), and the overall score with each chosen candidate in that seat.
+ * future), the overall score with each person where the swiping stops, and
+ * the politicians who pass by on the way, with theirs.
  */
 function calculate(data, day) {
   const comparisons = buildComparisons(data);
@@ -96,18 +111,35 @@ function calculate(data, day) {
     ...data.parliament.members,
     ...data.cantonal.members,
   ];
-  const people = PEOPLE.map(({ name, tag }) => {
+  const people = STOPS.map(({ name, tag }) => {
     const p = pool.find((c) => c.name === name);
     if (!p) throw new Error(`${name} is not in the website's data`);
     if (ageOn(p.birthDate, day) < 18)
       throw new Error(`${name} is under 18 on ${day}`);
     return { ...p, tag, overall: withPerson(p) };
   });
+  // Passing by: members of parliament as in "Weitere Politiker:innen" (in
+  // office, at least 18), with a photo by the Parliamentary Services (so
+  // the credits stay short), in a random but fixed order
+  const rand = random(SEED);
+  const passing = data.parliament.members
+    .filter(
+      (p) =>
+        (!p.leftOfficeDate || p.leftOfficeDate > day) &&
+        ageOn(p.birthDate, day) >= 18 &&
+        !STOPS.some((s) => s.name === p.name) &&
+        PARLIAMENT_PHOTO.test(p.portrait?.author ?? ""),
+    )
+    .map((p) => ({ p, key: rand() }))
+    .sort((a, b) => a.key - b.key)
+    .slice(0, RUNS.reduce((n, r) => n + r.count, 0))
+    .map(({ p }) => ({ ...p, overall: withPerson(p) }));
   const party = comparisons.find((cmp) => cmp.key === "party");
   return {
     seat,
     today: score(council.members),
     people,
+    passing,
     partyLabel: (p) => party.choiceLabel(p),
   };
 }
@@ -117,7 +149,6 @@ function calculate(data, day) {
 const clamp = (x) => Math.min(1, Math.max(0, x));
 /** Progress from 0 to 1 while t goes from a to b */
 const seg = (t, a, b) => clamp((t - a) / (b - a));
-const easeOut = (x) => 1 - (1 - x) ** 3;
 const easeInOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 
 function el(tag, className, content) {
@@ -125,13 +156,6 @@ function el(tag, className, content) {
   if (className) node.className = className;
   if (content !== undefined) node.textContent = content;
   return node;
-}
-
-/** Fade in and rise by `dy` px as p goes from 0 to 1 */
-function show(node, p, dy = 14) {
-  const e = easeOut(p);
-  node.style.opacity = e;
-  node.style.transform = `translateY(${(1 - e) * dy}px)`;
 }
 
 /** "+0.9" / "−5.8" / "±0.0" percentage points */
@@ -155,18 +179,28 @@ function portrait(p) {
   return img;
 }
 
+/** Numbers in a fixed order (the same every time), 0 to 1 */
+function random(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The Parliamentary Services sign in German, French, Italian or English */
+const PARLIAMENT_PHOTO =
+  /Parliamentary Services|Services du Parlement|Assemblea Federale|Parlamentsdienste/i;
+
 /** "Parlamentsdienste; Bricetofly (CC0)": who took the photos shown */
 function credits(people) {
   const authors = [];
   for (const p of people) {
     const raw = p.portrait?.author ?? "";
-    // The Parliamentary Services sign in German, French, Italian or English
-    const author =
-      /Parliamentary Services|Services du Parlement|Assemblea Federale|Parlamentsdienste/i.test(
-        raw,
-      )
-        ? "Parlamentsdienste"
-        : raw || "Urheber unbekannt";
+    const author = PARLIAMENT_PHOTO.test(raw)
+      ? "Parlamentsdienste"
+      : raw || "Urheber unbekannt";
     const label = p.portrait?.license === "CC0" ? `${author} (CC0)` : author;
     if (!authors.includes(label)) authors.push(label);
   }
@@ -180,12 +214,14 @@ function credits(people) {
  *
  * Always on screen: the address (www.bundesrat.fyi), the title, the
  * Gesamtübereinstimmung box, the line about the other politicians and the
- * credits. Between them, one person at a time: first Guy Parmelin (today),
- * then each person in his place, then Parmelin again, so the last frame
- * is the same as the first and the video loops without a jump.
+ * credits. Between them, a row of boxes swiped from right to left: Guy
+ * Parmelin (today), politicians passing by, Thomas Aeschi, more passing by,
+ * Michael Graber, more, Delphine Klopfenstein Broggini, more, Parmelin again (the
+ * last frame is the same as the first, so the video loops without a jump).
+ * The Gesamtübereinstimmung is always that of the box in the middle.
  */
 function build(stage, m) {
-  const { seat, today, people, partyLabel } = m;
+  const { seat, today, people, passing, partyLabel } = m;
 
   // The address, made to look like a link: with an arrow pointing right
   // (as on the website's buttons: square line ends)
@@ -219,7 +255,7 @@ function build(stage, m) {
     ),
   );
 
-  // One person at a time, in the same place below
+  // The row of boxes, one in view at a time
   const slot = el("div", "slot");
   const card = (p, { className = "", tag, note, change }) => {
     const box = el("div", `box person ${className}`);
@@ -244,30 +280,36 @@ function build(stage, m) {
     slot.append(box);
     return box;
   };
-  // Slot 0: Guy Parmelin, who is leaving (white, as on the website)
-  const slides = [
-    {
-      box: card(seat, {
-        className: "is-leaving",
-        note: `Tritt am ${fmt.date(seat.leftOfficeDate)} zurück`,
-      }),
-      overall: today,
-      context: `Heute, mit ${seat.name}`,
-    },
-    ...people.map((p) => ({
-      box: card(p, { tag: p.tag, change: p.overall - today }),
-      overall: p.overall,
-      context: `Mit ${p.name} statt ${seat.name}`,
-    })),
-  ];
+  // Guy Parmelin, who is leaving (white, as on the website)
+  const leaving = () => ({
+    box: card(seat, {
+      className: "is-leaving",
+      note: `Tritt am ${fmt.date(seat.leftOfficeDate)} zurück`,
+    }),
+    overall: today,
+    context: `Heute, mit ${seat.name}`,
+  });
+  const instead = (p, tag) => ({
+    box: card(p, { tag, change: p.overall - today }),
+    overall: p.overall,
+    context: `Mit ${p.name} statt ${seat.name}`,
+  });
+  // The row: Parmelin, run 1, stop 1, run 2, stop 2, …, last run, Parmelin
+  const row = [leaving()];
+  const stops = [0]; // where in the row the swiping stops
+  let next = 0;
+  RUNS.forEach((run, k) => {
+    for (const p of passing.slice(next, next + run.count))
+      row.push(instead(p, text("chamberMember", p.chamber, p.gender)));
+    next += run.count;
+    row.push(k < people.length ? instead(people[k], people[k].tag) : leaving());
+    stops.push(row.length - 1);
+  });
 
   const more = el("p", "more", MORE);
-  const credit = el("p", "credits", credits([seat, ...people]));
+  const credit = el("p", "credits", credits([seat, ...people, ...passing]));
   stage.append(url, title, scoreBox, slot, more, credit);
-
-  // From one person to the next: [time, from slide, to slide]
-  const changes = STEPS.map((at, i) => [at, i, i + 1]);
-  changes.push([END, people.length, 0]); // back to the start
+  const step = slot.offsetWidth + GAP; // from one box to the next
 
   return function render(t) {
     // The arrow after the address moves 3 px to the right and back. One
@@ -276,33 +318,31 @@ function build(stage, m) {
     const beat = (1 - Math.cos((2 * Math.PI * t) / PULSE)) / 2;
     arrow.style.transform = `translateX(${3 * beat}px)`;
 
-    // Before the first change: Parmelin and today's value, standing still
-    let [at, from, to] = [0, 0, 0];
-    for (const c of changes) if (t >= c[0]) [at, from, to] = c;
-    const still = from === to;
-    // The old box fades out in place, then the new one rises in
-    const leave = still ? 1 : easeInOut(seg(t, at, at + 0.25));
-    const enter = still ? 1 : easeOut(seg(t, at + 0.2, at + 0.6));
-    const move = still ? 1 : easeInOut(seg(t, at + 0.15, at + 0.95)); // the number
+    // Where in the row we are (0 = Parmelin; 1.5 = halfway between the
+    // second and the third box): each run starts slowly, speeds up and
+    // slows down again to stop exactly at the next stop
+    let at = 0;
+    RUNS.forEach((run, k) => {
+      if (t >= run.from)
+        at = stops[k] + (stops[k + 1] - stops[k]) * easeInOut(seg(t, run.from, run.to));
+    });
 
-    slides.forEach((s, i) => {
-      const style = s.box.style;
-      if (i === to) {
-        style.opacity = enter;
-        style.transform = `translateY(${(1 - enter) * 18}px)`;
-      } else if (i === from && !still) {
-        style.opacity = 1 - leave;
-        style.transform = "none";
+    // Each box at its place in the row; only the ones near view are drawn
+    row.forEach((r, i) => {
+      const offset = i - at;
+      const style = r.box.style;
+      if (Math.abs(offset) < 1.2) {
+        style.visibility = "visible";
+        style.transform = `translateX(${(offset * step).toFixed(2)}px)`;
       } else {
-        style.opacity = 0;
+        style.visibility = "hidden";
       }
     });
 
-    const a = slides[from].overall;
-    const b = slides[to].overall;
-    value.textContent = fmt.pct(a + (b - a) * move);
-    context.textContent = slides[to].context;
-    show(context, still ? 1 : seg(t, at, at + 0.35), 6);
+    // The Gesamtübereinstimmung with the box closest to the middle
+    const shown = row[Math.round(at)];
+    value.textContent = fmt.pct(shown.overall);
+    context.textContent = shown.context;
   };
 }
 

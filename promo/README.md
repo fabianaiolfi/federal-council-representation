@@ -6,26 +6,31 @@ is not published.
 
 | Page | Post | Shows |
 |---|---|---|
-| `video.html` | `261204_linkedin_post.txt` | "Wer ersetzt Guy Parmelin?": the SVP's Zweierticket (Thomas Aeschi, Michael Graber) and the Greens' Sprengkandidatin (Delphine Klopfenstein Broggini) |
+| `video.html` | `261204_linkedin_post.txt` | "Wer ersetzt Guy Parmelin?": many politicians swiped past, stopping at the SVP's Zweierticket (Thomas Aeschi, Michael Graber) and the Greens' Sprengkandidatin Delphine Klopfenstein Broggini |
 | `261120_video.html` | `261120_linkedin_post.txt` | "Wie gut bildet der Bundesrat die Bevölkerung ab?": three of the eight official candidates (Thomas Aeschi, Céline Amaudruz, Marco Chiesa) |
 
-Both work the same way. What `video.html` shows:
+What `video.html` shows:
 
 | Time | |
 |---|---|
 | always | the address "www.bundesrat.fyi →" (every 2.5 s the arrow moves gently to the right and back), the title "Wer ersetzt Guy Parmelin?", the box "Gesamtübereinstimmung" with its value and the two explanations from the website ("Durchschnitt aus …", "100 % = …"), the line "Und fast 400 weitere Politiker:innen zur Auswahl", and at the bottom the photo credits |
 | 0 s | today's value, and below it Guy Parmelin (with the day he leaves office): the first frame also works as a still, since LinkedIn doesn't always play videos by itself |
-| 1.8 s | Thomas Aeschi ("SVP-Zweierticket") takes Parmelin's place: his box (large portrait, name, flag, party, change in percentage points) replaces Parmelin's, and the value moves to the Gesamtübereinstimmung with him |
-| 4.0 s | Michael Graber ("SVP-Zweierticket") |
-| 6.2 s | Delphine Klopfenstein Broggini ("Sprengkandidatin") |
-| 8.8 s | back to Guy Parmelin and today's value |
+| 0.8–2.0 s | Parmelin's box is swiped away to the left; 10 members of parliament pass by (slowly, fast, slowly again), each box with the change in percentage points; the value above is always that of the box in the middle |
+| 2.0 s | the swiping stops at Thomas Aeschi ("SVP-Zweierticket", −5.8) |
+| 3.4–4.5 s | 14 more pass by |
+| 4.5 s | it stops at Michael Graber ("SVP-Zweierticket", −3.0) |
+| 5.9–7.1 s | 18 more pass by, the fastest run |
+| 7.1 s | it stops at Delphine Klopfenstein Broggini ("Sprengkandidatin", +0.1) |
+| 8.7–9.7 s | 8 more pass by, and it stops at Guy Parmelin and today's value |
 | 10 s | the same picture as at 0 s: the video can play in a loop without a visible jump |
 
-The people, their order and the line above their names are set in
-`promo/video.js` (`PEOPLE`, names as in the website's data: official
-candidates, members of the Federal Assembly or of a cantonal government;
-`STEPS`: when each one appears; `END`: when the video returns to the
-start; `MORE`: the line below the person).
+Set in `promo/video.js`: `STOPS` (where the swiping stops, names as in the
+website's data: official candidates, members of the Federal Assembly or of a
+cantonal government, and the line above the name), `RUNS` (when each run of
+swiping starts and ends, and how many people pass by), `SEED` (which members
+of parliament pass by: a random but fixed choice among those in "Weitere
+Politiker:innen" with a photo by the Parliamentary Services, so the credits
+stay short) and `MORE` (the line below the boxes).
 
 The numbers are calculated from `site/data/data.json` with the website's own
 code (`site/js/comparisons.js`, `council.js`, `metrics.js`). They were checked
