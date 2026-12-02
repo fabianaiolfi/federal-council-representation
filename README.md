@@ -31,31 +31,79 @@ the seven members, one box per comparison and the history chart.
    tooltips use the full names.
 
    **Replacing a member who is leaving.** A member of today's Council who
-   has announced their resignation is highlighted (light red) and has an
-   "Ersetzen" button. That is
+   has announced their resignation shows the day they leave ("Tritt am
+   31. Dez. 2026 zurück") and has a "Nachfolge bestimmen" button (on a white
+   card like everyone else's). That is
    anyone with a `left_office_date` in the future in
    `data/all_federal_councillors.csv` (currently Guy Parmelin, 31 December
    2026). To offer it for another member, enter the date they leave office
    there and rerun `scripts/build_data.py`. Once the date has passed, they
    are no longer in today's Council and the button disappears with them.
-   Past Councils cannot be changed. The button opens an editor ("Wer
-   ersetzt …?") with three ways to choose the new person:
+   Past Councils cannot be changed.
 
-   - **Selbst zusammenstellen:** set gender, party (the parties with at
-     least 1 % in that period's National Council election), language and
-     age yourself. Starts with the replaced member's profile.
+   Four ways lead to the editor, so the feature isn't missed:
+   - **The box above the cards** (`updateCallToAction`), light red, with the
+     leaving member's portrait: "Guy Parmelin tritt am 31. Dezember 2026
+     zurück. Bestimme, wer ihn ersetzt und wie sich dadurch die
+     Gesamtübereinstimmung verändert." with "Nachfolge bestimmen →". Only for
+     today's Council, while the seat is not filled and the editor is closed.
+   - **The button on the card.**
+   - **The intro text:** "Jetzt Guy Parmelin ersetzen →" (a Markdown link
+     to `#ersetzen` in `site/content/de/intro.md`; update the name there
+     when someone else is leaving).
+   - **A direct link,** `https://bundesrat.fyi/#ersetzen` (e.g. in a post):
+     the page opens with the editor open, once the intro text has loaded.
+
+   From the box, the intro and the link, today's Council is shown first if
+   another one was, and the editor's top is placed just below the
+   navigator. The editor ("Wer ersetzt …?") has four ways to choose the
+   new person, each starting with a short description of what it does:
+
+   - **Selbst zusammenstellen:** set gender, canton, party (the parties
+     with at least 1 % in that period's National Council election) and age
+     yourself. The canton (a list, with its flag) gives the Grossregion and
+     the language; for a canton with several languages (Bern, Freiburg,
+     Wallis: German and French; Graubünden: German, Romansh, Italian) the
+     language can be chosen among them. Changing the canton keeps the
+     language if it is spoken there, else takes the canton's main language.
+     "Andere Sprache" (not a canton's language) can't be chosen here. Starts
+     with the replaced member's profile (or the person picked before).
    - **Offizielle Kandidierende:** pick a person from
-     `data/candidates.csv` (see "Official candidates" below), shown as
-     cards like the Council's (portrait, name, flag and party) in a grid that
-     grows with the number of people (no scrolling inside the box). Their
-     age is calculated for the version shown; only people who would have
-     been 18 or older are offered. The new member's card shows their portrait.
+     `data/candidates.csv` (see "Official candidates" below). Their age is
+     calculated for the version shown; only people who would have been 18
+     or older are offered. The new member's card shows their portrait.
+   - **Weitere Politiker:innen:** all members of the National Council
+     and the Council of States still in office, and the members of the
+     cantonal governments (see "Members of parliament" and "Members of the
+     cantonal governments" below).
+
+     Both are a table: Name (with a small portrait) | Kanton (flag) |
+     Partei | Änderung Gesamtübereinstimmung (percentage points against
+     the real Council, with the other members as they are, including other
+     replacements). For members of parliament, and candidates who sit in
+     parliament, the gendered chamber follows the name, not bold ("Léonore
+     Porchet Nationalrätin"). In the members' table, the name header is a
+     search field ("Suchen"): it filters the rows by name as you type,
+     ignoring capitals and accents; the pages then count only the matches.
    - **Bestmögliche Person:** the app tries every combination of gender,
-     party, language, age group and Grossregion for this seat (with the other members as
-     they are) and shows every profile with the highest overall score as
-     cards in the same kind of grid ("Frau, 52 Jahre" / "Genferseeregion ·
-     SVP · Französisch"); the first is chosen, another card replaces it.
-     Ages are the middle of the age group.
+     party, canton (and, in a canton with several languages, each of them)
+     and age group for this seat (with the other members as they are) and
+     shows every profile with the highest overall score as a table like the
+     others: Profil ("Frau, 29 Jahre", with a "Neu" square; in a canton with
+     several languages followed by the language, not bold) | Kanton (flag) |
+     Partei | Änderung. The first is chosen, another row replaces it. Ages
+     are the middle of the age group. As with "Selbst zusammenstellen", the
+     language is always one of the canton's.
+
+   All three tables work the same way (`choiceTable` in `app.js`): sorted by
+   the change, highest first (equal changes in alphabetical order); the
+   header "Änderung Gesamtübereinstimmung" switches to lowest first and
+   back. A click anywhere on a row chooses it (each row has a radio button
+   for the keyboard). Ten rows per page, with ‹ "Seite 1 von 25" › below
+   (no scrolling inside the editor); the table opens on the page of the
+   chosen row. Portraits load only for the rows on the current page. On
+   phones a table has two columns, the name and the change; the other
+   columns move into a line under the name.
 
    The modes share one profile: after picking a person or a best profile,
    "Selbst zusammenstellen" shows it and lets you adjust it. Every change
@@ -91,7 +139,7 @@ The footer of every page links to three more pages, in this order:
 **Kontakt** (`kontakt.html`), **Quellen** (`quellen.html`: data sources
 and picture credits, built from `data/data.json`) and the
 **Datenschutzerklärung** (`datenschutz.html`), then "Cookie-Einstellungen".
-Each page has a "Zurück zur Übersicht" link at the top. The email address on these pages is protected from spam bots (`js/email.js`): the
+Each page has a "Zurück zu bundesrat.fyi" link at the top. The email address on these pages is protected from spam bots (`js/email.js`): the
 page shows "name [at] domain" and puts the real address together only when
 it is clicked.
 
@@ -220,6 +268,121 @@ several people share the name) and saves the picture as
 `data/wikidata_candidates.json`. A person without a picture gets their
 initials. Pictures already there are kept, so a photo cropped by hand
 stays (Pierre Alain Schnegg: head and shoulders cut from a CC0 event photo).
+
+## Members of parliament ("Weitere Politiker:innen")
+
+The members of both chambers come from two Excel files exported from
+[www.parlament.ch](https://www.parlament.ch): `data/NR_Mitglieder_2026_DE.xlsx`
+(National Council) and `data/SR_Mitglieder_2026_DE.xlsx` (Council of States).
+`build_data.py` reads them (`load_parliamentarians`):
+
+| Used | Column | How |
+|---|---|---|
+| Current members | `Active` | only `1`; the files have one row per mandate, sometimes repeated, so each person is kept once (200 + 46) |
+| Gender | `GenderAsString` | `f` / `m` |
+| Party | `PartyName`, `ParlGroupName` | the six large parties by their name (`PARLIAMENT_PARTIES`); a member of a small party counts as the party of their parliamentary group (`PARLIAMENT_GROUPS`: EDU, Lega, MCG with the SVP group as SVP, EVP as Mitte, BastA! and Zug's Alternative – die Grünen as GRÜNE, Basel's LDP as FDP). The table still shows their own party (`PartyAbbreviation`). A member without a group keeps their own party if the BFS statistics name it (`SMALL_PARTIES`; Mauro Poggia, MCG). A new party or group stops the script with a message. |
+| Language | (Wikidata) | as for the Federal Councillors: the native language on Wikidata; else the only national language they are listed as speaking; else the canton's majority language (French in FR, GE, JU, NE, VD, VS; Italian in TI; else German). See "Languages of the members of parliament and of the cantonal governments" below. |
+| Grossregion, flag | `CantonAbbreviation` | the canton code as it is (AR, AI, …) |
+| Age | `DateOfBirth` | on the day the Council is measured |
+| Still in office | `DateLeaving` | a member who has left by then is not offered |
+
+The official candidates who sit in parliament (same name and birth date)
+get their chamber from these files too.
+
+Portraits come from Wikidata (`fetch_wikidata.py`, `fetch_parliament_portraits`):
+everyone who has held a seat in either chamber is asked; a member is the person
+with the same birth date whose name contains the member's last name, or else the
+only person with exactly the member's name (Wikidata's birth date sometimes
+differs from parlament.ch: Christine Badertscher, Nicole Barandun, Jacqueline de
+Quattro, Franziska Ryser). Saved as
+`site/img/parliament/<name>.jpg`, credits in `data/wikidata_parliament.json`
+and on the Quellen page. They appear on the new member's card once a member is
+chosen. In November 2026 only Roberta Soldati has none (no photo on Wikidata or
+Wikimedia Commons) and gets her initials.
+
+To update: replace the two Excel files with a new export (keep the names or
+change `PARLIAMENT_FILES`), then run `python3 scripts/fetch_wikidata.py`,
+`python3 scripts/fetch_languages.py` and `python3 scripts/build_data.py`.
+
+## Members of the cantonal governments
+
+```bash
+python3 scripts/fetch_cantonal_governments.py   # then: python3 scripts/build_data.py
+```
+
+The script reads the German Wikipedia list
+[Liste der amtierenden Mitglieder der Schweizer Kantonsregierungen](https://de.wikipedia.org/wiki/Liste_der_amtierenden_Mitglieder_der_Schweizer_Kantonsregierungen)
+(canton, name, party, link to each person's article) and follows each link to
+the person's Wikidata item: gender, birth date and photo. Where Wikidata has no
+gender or birth date, the first sentences of the article are read; where it
+only has the year and the article has the full date, the article's is used.
+It writes `data/cantonal_governments.csv` (one row per member, with the
+article and Wikidata item used, so every value can be checked), the photos to
+`site/img/cantonal/` and the credits and the list's version to
+`data/wikidata_cantonal.json`. The CSV can also be corrected or completed by
+hand.
+
+- **Corrections** (`CORRECTIONS` in the script): the list is out of date for
+  Vaud; Roger Nordmann replaced Rebecca Ruiz at the end of May 2026 (source:
+  his article).
+- **Other Wikipedias** (`OTHER_ARTICLES`): members without a German article
+  whose French article was checked by hand (it names the cantonal
+  government): Philippe Demierre, Didier Castella, Romain Collaud (FR),
+  Herbert Huwiler, Sandro Patierno (SZ), Christian Arnold (UR).
+- **Completed by hand:** members without gender or birth date stay in the CSV
+  with empty fields. `data/cantonal_governments_manual.csv` completes them
+  (columns: canton, name, party, gender, birth_date, source): its values
+  replace Wikipedia's for the same canton and name, and the fetch script
+  reruns don't touch it. In November 2026: 12 of 154 (no Wikipedia article, or
+  no birth date in it), from the websites of the cantons and of the people
+  (sources in the file). Gender there was set from the first names. Without
+  this file, `build_data.py` leaves incomplete members out.
+- **No photos from other sites:** the photos come only from Wikimedia
+  Commons (with a free licence). Official photos from cantonal websites are
+  not used: they have no licence that allows reuse.
+- **Birth year only** (14 members): 1 July is assumed, as for the official
+  candidates; no one is near an age-group boundary.
+- **Party** (`CANTONAL_PARTIES` in `build_data.py`; there is no parliamentary
+  group to go by): the parties by their BFS name; Basel's LDP (the cantonal
+  party of FDP.Die Liberalen Schweiz) as FDP; the CSP Obwalden as the BFS
+  category CSP; independents ("parteilos", Pierre Maudet's LJS) as "Übrige".
+  The table shows the party as on Wikipedia.
+- **Language:** as for the members of parliament (next section).
+- **Office** after the name: Regierungsrätin / Regierungsrat; Staatsrätin /
+  Staatsrat in FR, GE, NE, VD, VS and TI; Ministerin / Minister in JU;
+  "Mitglied der Standeskommission" in AI. Official candidates who are members
+  of a cantonal government get their office too (same name and canton).
+
+## Languages of the members of parliament and of the cantonal governments
+
+```bash
+python3 scripts/fetch_languages.py   # then: python3 scripts/build_data.py
+```
+
+The script asks Wikidata for the native language (P103) and the languages
+spoken (P1412) of everyone in "Weitere Politiker:innen" (their Wikidata items
+come from `data/wikidata_parliament.json` and
+`data/cantonal_governments.csv`) and writes `data/wikidata_languages.json`.
+`build_data.py` then uses the same rule as for the Federal Councillors: the
+native language; else the only national language they are listed as
+speaking; else the canton's majority language. Before this, everyone got
+their canton's majority language, so e.g. German speakers from Upper Valais
+counted as French-speaking (Michael Graber: −2.0 instead of −3.0 percentage
+points in December 2026), and the same person could have two different
+values under "Offizielle Kandidierende" and "Weitere Politiker:innen".
+
+- **Corrected by hand** (`data/language_corrections.csv`: canton, name,
+  language, source): people in the bilingual and trilingual cantons (BE, FR,
+  VS, GR) for whom Wikidata names no single language and the canton's
+  majority language would be wrong. In December 2026: Gerhard Andrey,
+  Olivier Curty (German, Fribourg), Beat Rieder (German, Valais), Manfred
+  Bühler (French, Bern), Martin Candinas, Jon Domenic Parolini (Romansh,
+  Graubünden). The others there without a language on Wikidata were checked
+  too: the canton's majority language is right for them.
+- **Native language counts:** Tamara Funiciello (BE), Cédric Wermuth (AG) and
+  Jacqueline de Quattro (VD) count as Italian-speaking, Jon Pult (GR) as
+  Romansh-speaking, as Wikidata names this as their native language (as for
+  the Federal Councillors).
 
 ## Canton flags
 
@@ -429,12 +592,22 @@ data/
   candidates.csv                people for "Offizielle Kandidierende" (you fill this in)
   wikidata.json                 written by fetch_wikidata.py
   wikidata_candidates.json      written by fetch_wikidata.py (candidates' portraits)
+  NR_Mitglieder_2026_DE.xlsx    members of the National Council (www.parlament.ch)
+  SR_Mitglieder_2026_DE.xlsx    members of the Council of States (www.parlament.ch)
+  wikidata_parliament.json      written by fetch_wikidata.py (portraits of the members of parliament)
+  cantonal_governments.csv      members of the cantonal governments (fetch_cantonal_governments.py)
+  cantonal_governments_manual.csv  completed by hand, with sources (replaces Wikipedia's values)
+  wikidata_cantonal.json        their portraits and the version of the Wikipedia list read
+  wikidata_languages.json       written by fetch_languages.py (languages of the members of parliament and governments)
+  language_corrections.csv      their languages checked by hand, with sources
   flags.json                    written by fetch_flags.py (credits of the flags)
 scripts/
   build_data.py                 builds site/data/data.json (CSV + BFS API)
   check_site.py                 checks before deploying (run by the pipeline)
   fetch_wikidata.py             birth dates, languages, portraits (Wikidata)
   fetch_flags.py                canton flags (Wikimedia Commons)
+  fetch_cantonal_governments.py members of the cantonal governments (Wikipedia, Wikidata)
+  fetch_languages.py            languages of the members of parliament and governments (Wikidata)
   serve.py                      local web server without browser caching
 site/                           the web app (static files; this folder is published)
   index.html                    page structure (main page)
@@ -462,6 +635,8 @@ site/                           the web app (static files; this folder is publis
   data/data.json                generated by build_data.py
   img/                          portraits (written by fetch_wikidata.py; candidates/ too)
   img/flags/                    canton flags (written by fetch_flags.py)
+  img/parliament/               portraits of the members of parliament (fetch_wikidata.py)
+  img/cantonal/                 portraits of the members of the cantonal governments
   fonts/                        Inter (woff2) + its licence
 promo/                          LinkedIn video (not published; see promo/README.md)
 .github/workflows/deploy.yml    pipeline: check, then publish (main / beta)
@@ -574,16 +749,20 @@ banner and sends nothing. On beta, events also appear in the DebugView
 | `select_council` | another Council is shown | `method` (button, slider, key, chart), `council_start` |
 | `history_focus` | a line pinned / unpinned in the legend of the history chart | `series` (overall, gender, party, language, age, region), `action` (pin, unpin) |
 | `read_more` | "Mehr lesen" / "Weniger" pressed in a text | `text` (e.g. intro), `action` (open, close) |
-| `replace_open` / `replace_edit` | "Ersetzen" / "Bearbeiten" on a card | `councillor`, `council_start` |
+| `replace_open` / `replace_edit` | the editor opened for a leaving member / "Bearbeiten" on a card | `councillor`, `council_start`; for `replace_open` also `method`: card, cta (the box above the cards), intro (the link in the intro text), link (arriving with `#ersetzen`) |
 | `replace_mode` | one of the three modes chosen | `mode` (custom, list, best); for best also the profile |
 | `best_select` | another of several best profiles chosen (card) | `variant`, `variants`, profile |
-| `replace_field` | gender, party, language, age or Grossregion changed | `field`, `choice` (age: when the slider is let go) |
+| `parliamentarian_select` | a member of parliament picked in "Weitere Politiker:innen" | `parliamentarian`, `party`, `chamber`, `rank` (position in the table) |
+| `table_page` | another page of a table in the editor | `mode` (list, parliament, best), `page` |
+| `table_sort` | the change column sorted the other way | `mode`, `order` (ascending, descending) |
+| `table_search` | something typed into "Suchen" (once per page view; what was typed is never sent) | `mode` |
+| `replace_field` | gender, party, canton, language or age changed | `field`, `choice` (canton: its code; age: when the slider is let go) |
 | `candidate_select` | a person picked from the list | `candidate`, `party` |
 | `replace_done` | editor closed ("Fertig" or Escape) | `method`, `councillor`, `council_start`, profile, `score_change` |
 | `replace_undo` | "Rückgängig" on a card | `councillor`, `council_start` |
 
 "Profile" means `mode`, `gender`, `party`, `language`, `age`, `age_group`,
-`region`, and `candidate` for a person from the list. `score_change` is the change in
+`region`, `canton`, and `candidate` for a person from the list. `score_change` is the change in
 the overall score of the Council with all replacements, in percentage points,
 compared with the real Council. No parameter says anything about the visitor.
 
@@ -598,8 +777,8 @@ visitors who clicked "Akzeptieren"; all its numbers are about them.
 1. Custom dimensions (scope Event; name = event parameter): `candidate`,
    `party`, `gender`, `language`, `age_group`, `region`, `mode`, `field`,
    `choice`, `method`, `councillor`, `council_start`, `series`, `action`,
-   `text`, `section`. Custom metrics: `score_change`, `age`, `variant`,
-   `variants`. They are filled from the day they are created, not before.
+   `text`, `section`, `parliamentarian`, `chamber`, `order`, `canton`. Custom
+   metrics: `score_change`, `age`, `variant`, `variants`, `rank`, `page`. They are filled from the day they are created, not before.
 2. Admin → Data streams → the stream → Enhanced measurement: page views,
    scrolls and outbound clicks on; form interactions off (the editor's
    choices would be counted as forms); site search and video off.
@@ -660,6 +839,12 @@ switched off again, remove that section.
 - Birth dates, languages and portraits of the councillors, portraits of
   the candidates: [Wikidata](https://www.wikidata.org/) and
   [Wikimedia Commons](https://commons.wikimedia.org/)
+- Members of parliament: Parlamentsdienste, Excel exports of the members of
+  the National Council and the Council of States, [www.parlament.ch](https://www.parlament.ch);
+  their portraits: Wikidata and Wikimedia Commons
+- Members of the cantonal governments: German Wikipedia, "Liste der amtierenden
+  Mitglieder der Schweizer Kantonsregierungen", and each member's Wikipedia
+  article and Wikidata item (gender, birth date, portrait)
 - Canton flags: [Wikimedia Commons](https://commons.wikimedia.org/), as used in
   the German Wikipedia "Liste der Wappen und Fahnen der Schweizer Kantone"
   (public domain)

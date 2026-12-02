@@ -429,12 +429,6 @@ h2 {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
-/* On a candidate's card the flag lies above the invisible radio button,
-   so it can be hovered (a click still chooses the person) */
-.person .flag {
-  position: relative;
-}
-
 /* Panel head: period, dates, buttons, slider. Sticks to the top of the
    screen while scrolling through the whole page. */
 .panel-head {
@@ -678,10 +672,73 @@ h2 {
   background: var(--wash);
 }
 
-/* A member who has announced their resignation (can be replaced) */
-.member.is-leaving {
+/* The call to action above the cards (a member is leaving): in the colour
+   of their card, the question on the left, the button on the right (below
+   it on phones) */
+.replace-cta {
+  margin-top: 1rem;
+  border: 1px solid var(--ink);
   background: var(--leaving);
 }
+
+.replace-cta-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+/* The leaving member's portrait, on the left */
+.replace-cta .portrait {
+  width: 3.75rem;
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+
+@media (max-width: 36rem) {
+  .replace-cta-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .replace-cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.replace-cta-item + .replace-cta-item {
+  border-top: 1px solid var(--ink);
+}
+
+
+.replace-cta-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.replace-cta-question {
+  margin-top: 0.25rem;
+  color: var(--ink-2);
+}
+
+.replace-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.replace-cta-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: square;
+}
+
 
 .avatar-new {
   font-size: 0.75rem;
@@ -726,30 +783,29 @@ h2 {
   color: var(--ink-3);
 }
 
-/* The three ways to replace a member */
+/* The four ways to replace a member: one row where they fit, else two
+   rows of two (phones: one below the other). The 1px gaps show the black
+   background as lines between the buttons. */
 .modes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
   margin-bottom: 1.5rem;
   border: 1px solid var(--ink);
+  background: var(--ink);
 }
 
 .mode-button {
-  flex: 1 1 auto;
   padding: 0.6rem 0.9rem;
   border: 0;
-  border-right: 1px solid var(--ink);
   background: var(--bg);
+  text-wrap: balance;
   color: var(--ink);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
-}
-
-.mode-button:last-child {
-  border-right: 0;
 }
 
 .mode-button:hover {
@@ -761,19 +817,15 @@ h2 {
   color: #fff;
 }
 
-/* Narrow screens: the three modes stacked */
+@media (max-width: 52rem) {
+  .modes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 36rem) {
   .modes {
-    flex-direction: column;
-  }
-
-  .modes .mode-button {
-    border-right: 0;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .modes .mode-button:last-child {
-    border-bottom: 0;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -965,70 +1017,300 @@ h2 {
   justify-self: start;
 }
 
-/* "Offizielle Kandidierende": one card per person, in a grid like the
-   Council's (hairlines between the cards, no scrolling inside the box) */
-.person-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+/* The tables of the editor ("Offizielle Kandidierende", "Weitere
+   Politiker:innen", "Bestmögliche Person"), sorted by the change in
+   the overall score. A click anywhere on a row chooses it; the chosen row
+   is grey with a black bar on the left. */
+.people-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
 }
 
-.person {
-  position: relative;
-  display: block;
-  cursor: pointer;
+.people-table th {
+  padding: 0 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-2);
+  text-align: left;
+  vertical-align: bottom;
 }
 
-/* The radio button covers the whole card (invisible) */
-.person input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.person-card {
-  display: flex;
-  gap: 0.875rem;
-  align-items: flex-start;
-  height: 100%;
-  padding: 0.875rem 1rem;
-  border-right: 1px solid var(--line);
+.people-table td {
+  padding: 0.55rem 0.6rem;
   border-bottom: 1px solid var(--line);
+  vertical-align: middle;
 }
 
-.person-text {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
+.people-table tbody tr {
+  cursor: pointer;
 }
 
-.person:hover .person-card {
+.people-table tbody tr:hover {
   background: var(--wash);
 }
 
-/* The person chosen: grey, with a black bar on the left */
-.person input:checked + .person-card {
+.people-table tbody tr:has(input:checked) {
   background: var(--wash);
   box-shadow: inset 3px 0 0 var(--ink);
 }
 
-.person input:focus-visible + .person-card {
+.people-table tbody tr:has(input:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
 
-.person-name {
-  font-weight: 600;
-  line-height: 1.3;
+/* Name with a small picture on its left. The radio button is invisible;
+   the whole row is the target. */
+.row-name {
+  position: relative; /* keeps the hidden radio button in its row */
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
 }
 
-.person-meta {
+.row-text {
+  display: grid;
+  min-width: 0;
+}
+
+.row-title {
+  font-weight: 600;
+}
+
+/* After the name, not bold: the chamber ("Nationalrätin") */
+.row-suffix {
+  font-weight: 400;
+}
+
+/* Portrait (3:4) or initials / "Neu", small */
+.people-table .portrait,
+.people-table .avatar {
+  flex: none;
+  width: 1.5rem;
+  height: 2rem;
+}
+
+.people-table .avatar {
+  font-size: 0.5rem;
+  letter-spacing: 0.02em;
+}
+
+.row-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.people-table .col-flag {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.people-table .col-flag .flag {
+  margin-right: 0;
+}
+
+.people-table .col-party,
+.people-table .col-text {
+  white-space: nowrap;
+}
+
+/* The change: right-aligned, so the digits line up */
+.people-table .col-change {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* only here: Inter's tabular hyphen looks odd in names */
+}
+
+.people-table th.col-change {
+  min-width: 7.5rem;
+  white-space: normal;
+  hyphens: manual;
+}
+
+.people-table td.col-change {
+  font-weight: 600;
+}
+
+/* The header of the change column sorts the table (arrow: highest first,
+   turned around: lowest first) */
+.sort-button {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: var(--ink);
+}
+
+.sort-button svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: square;
+  transition: transform 0.15s;
+}
+
+.sort-button.is-ascending svg {
+  transform: rotate(180deg);
+}
+
+/* Search in the name header ("Suchen", Weitere Politiker:innen):
+   a magnifier, the field and, once there is text, a black × to clear it */
+.table-search {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 14rem;
+  color: var(--ink-2);
+  cursor: text;
+}
+
+.table-search:focus-within {
+  color: var(--ink);
+}
+
+.table-search svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.table-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.2rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.table-search input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+/* No × of the browser's own: the one below is always visible with text */
+.table-search input::-webkit-search-cancel-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem 0; /* a larger target without making the header taller */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+}
+
+/* No match: one row with the message */
+.people-table .table-empty td {
+  padding-block: 1rem;
+  color: var(--ink-2);
+  cursor: default;
+}
+
+.people-table tbody tr.table-empty:hover {
+  background: none;
+}
+
+/* Pages: ‹ Seite 2 von 25 › */
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.pager-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.pager-status {
+  min-width: 7.5rem;
+  text-align: center;
   font-size: 0.875rem;
   color: var(--ink-2);
-  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The second line under the name: only on phones */
+.row-meta {
+  display: none;
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+/* Phones: two columns (Name, Änderung); canton, party and chamber under
+   the name, so the table never gets wider than the screen */
+@media (max-width: 36rem) {
+  .people-table .col-flag,
+  .people-table .col-party,
+  .people-table .col-text {
+    display: none;
+  }
+
+  .row-meta {
+    display: block;
+  }
+
+  .people-table td,
+  .people-table th {
+    padding-inline: 0.5rem;
+  }
 }
 
 /* Options as "chips": radio buttons styled as small toggles */
@@ -1077,6 +1359,47 @@ h2 {
 .chip input:focus-visible + span {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* The canton ("Selbst zusammenstellen"): its flag and a list to choose from */
+.canton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.canton-flag .flag {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0;
+  vertical-align: middle;
+}
+
+.canton-select {
+  min-width: 12rem;
+  padding: 0.45rem 2rem 0.45rem 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%230b0b0b' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E")
+    no-repeat right 0.5rem center / 1rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.canton-select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Holds the language field only for a canton with several languages */
+.editor-slot {
+  display: contents;
 }
 
 .editor-age-head {
@@ -1459,7 +1782,7 @@ h2 {
   font-size: 1rem;
 }
 
-/* "Zurück zur Übersicht": a plain link, below the boxes and above the title */
+/* "Zurück zu bundesrat.fyi": a plain link, below the boxes and above the title */
 .back-link {
   margin-top: 2.25rem;
 }

@@ -4,7 +4,7 @@ Der Bundesrat vertritt die ganze Schweiz. Doch wie ähnlich ist der Bundesrat im
 
 Die sieben Mitglieder der Landesregierung werden mit der Bevölkerung nach Geschlecht, Partei, Sprache, Alter und Herkunft nach Grossregion verglichen. Das Ergebnis ist eine Übereinstimmungsrate in Prozent für jede Zusammensetzung des Bundesrats seit 1848.
 
-Tritt ein Mitglied zurück, kann auf dieser Seite dessen Nachfolger:in bestimmt und die Veränderung der Übereinstimmungsrate untersucht werden.
+Tritt ein Mitglied zurück, kann auf dieser Seite dessen Nachfolger:in bestimmt und die Veränderung der Übereinstimmungsrate untersucht werden. [Jetzt Guy Parmelin ersetzen →](#ersetzen)
 
 +++ Mehr lesen | Weniger anzeigen
 

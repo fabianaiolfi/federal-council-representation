@@ -120,7 +120,7 @@ export function buildComparisons(data) {
       title: t("compareParty"),
       categories(members, day) {
         const extra = [...new Set(members.map((m) => partyOn(m, day)))]
-          .filter((p) => !MAIN_PARTIES.includes(p))
+          .filter((p) => !MAIN_PARTIES.includes(p) && p !== OTHER) // "Übrige": independents
           .sort((a, b) => extraRank(a) - extraRank(b) || a.localeCompare(b));
         return [...MAIN_PARTIES, ...extra, OTHER];
       },

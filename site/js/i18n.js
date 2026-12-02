@@ -38,7 +38,12 @@ const strings = {
     councilPeriodCurrent: (from) => `${from}\u00a0– Heute`,
     councilPeriod: (from, to) => `${from}\u00a0– ${to}`,
     // Replacing a member
-    replaceButton: "Ersetzen",
+    replaceButton: "Nachfolge bestimmen",
+    // On the card of a member who is leaving, and the box above the cards
+    leavingOn: (date) => `Tritt am ${date} zurück`,
+    ctaTitle: (name, date) => `${name} tritt am ${date} zurück.`,
+    ctaQuestion: (gender) =>
+      `Bestimme, wer ${gender === "female" ? "sie" : "ihn"} ersetzt und wie sich dadurch die Gesamtübereinstimmung verändert.`,
     editButton: "Bearbeiten",
     undoButton: "Rückgängig",
     newFemale: "Neue Bundesrätin",
@@ -53,17 +58,56 @@ const strings = {
         ? "unverändert gegenüber dem aktuellen Bundesrat"
         : `${points} Prozentpunkte gegenüber dem aktuellen Bundesrat`,
     editorDone: "Fertig",
+    editorCanton: "Kanton",
     modeLabel: "Wie möchten Sie ersetzen?",
     mode_custom: "Selbst zusammenstellen",
     mode_list: "Offizielle Kandidierende",
+    mode_parliament: "Weitere Politiker:innen",
+    // Below the four ways to replace a member: what each one does
+    customIntro:
+      "Stelle eine Person selbst zusammen: Geschlecht, Kanton, Partei und Alter. Die Sprache ergibt sich aus dem Kanton; in einem mehrsprachigen Kanton kannst du sie wählen.",
+    listIntro: (n, party, name) =>
+      `Diese ${n} Personen haben sich der ${party}-Bundeshausfraktion offiziell für die Nachfolge von ${name} zur Verfügung gestellt.`,
     mode_best: "Bestmögliche Person",
+    parliamentIntro: (n) =>
+      `Alle ${n} Mitglieder des National- und Ständerats und der Kantonsregierungen, sortiert danach, wie stark sie die Gesamtübereinstimmung verändern würden.`,
+    parliamentEmpty: "Keine Mitglieder des Parlaments erfasst.",
+    // The chamber on a card: "Nationalrätin", "Ständerat"
+    chamberMember: (chamber, gender) =>
+      ({
+        Nationalrat: gender === "female" ? "Nationalrätin" : "Nationalrat",
+        Ständerat: gender === "female" ? "Ständerätin" : "Ständerat",
+        // Cantonal governments
+        Regierungsrat: gender === "female" ? "Regierungsrätin" : "Regierungsrat",
+        Staatsrat: gender === "female" ? "Staatsrätin" : "Staatsrat",
+        Minister: gender === "female" ? "Ministerin" : "Minister",
+        Standeskommission: "Mitglied der Standeskommission",
+      })[chamber] ?? chamber,
+    // The table of official candidates and members of parliament
+    tableName: "Name",
+    tableCanton: "Kanton",
+    tableParty: "Partei",
+    tableChange: "Änderung Gesamt\u00adübereinstimmung", // soft hyphen: may break after "Gesamt"
+    tableProfile: "Profil",
+    tableRegion: "Grossregion",
+    tableLanguage: "Sprache",
+    tableSortAscending: "Änderung Gesamtübereinstimmung: tiefste zuerst anzeigen",
+    tableSortDescending: "Änderung Gesamtübereinstimmung: höchste zuerst anzeigen",
+    tablePages: "Seiten der Tabelle",
+    tablePrev: "Vorherige Seite",
+    tableNext: "Nächste Seite",
+    tablePage: (page, pages) => `Seite ${page} von ${pages}`,
+    tableSearch: "Suchen",
+    tableSearchLabel: "Name suchen",
+    tableSearchClear: "Suche löschen",
+    tableNoMatch: "Kein Name gefunden.",
     listEmpty: "Noch keine offiziellen Kandidierenden erfasst.",
     listNoneEligible:
       "Keine der offiziellen Kandidierenden war zu dieser Zeit mindestens 18 Jahre alt.",
     bestIntro: (n) =>
       n === 1
-        ? "Die Person, welche die Gesamtübereinstimmung so stark wie möglich erhöht:"
-        : `${n} Personen erhöhen die Gesamtübereinstimmung gleich stark. Wählen Sie eine aus:`,
+        ? "Unter allen Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch Sprache), Partei und Altersgruppe ergibt diese Person die höchste Gesamtübereinstimmung."
+        : `Unter allen Kombinationen aus Geschlecht, Kanton (in mehrsprachigen Kantonen auch Sprache), Partei und Altersgruppe ergeben diese ${n} Personen die höchste Gesamtübereinstimmung, alle gleich hoch. Wähle eine aus.`,
     bestName: (gender, age) => `${gender}, ${age} Jahre`, // a card in "Bestmögliche Person"
     councilWarning:
       "Hinweis: Für heute ist kein vollständiger Bundesrat erfasst. Die Daten sind möglicherweise nicht aktuell.",
@@ -142,7 +186,7 @@ const strings = {
     sourcesLink: "Quellen",
     privacyLink: "Datenschutzerklärung",
     contactLink: "Kontakt",
-    backHome: "Zurück zur Übersicht",
+    backHome: "Zurück zu bundesrat.fyi",
     cantonFlag: (canton) => `Kanton ${canton}`, // the flag on a card (for screen readers)
     readLess: "Weniger", // hides the text again that "Mehr lesen" (+++ in the Markdown) showed
 
@@ -157,12 +201,23 @@ const strings = {
     sourceCouncilLink: "Liste aller Bundesrätinnen und Bundesräte (admin.ch)",
     sourceCouncilAfter: "; Geburtsdaten und Sprachen: Wikidata",
     sourcePortraits: "Porträts und Kantonsfahnen: Wikimedia Commons (Bildnachweise unten)",
+    // "Parlamentsmitglieder: Parlamentsdienste, [Mitglieder des …] (www.parlament.ch)"
+    sourceParliament: (source) => `Parlamentsmitglieder: ${source}, `,
+    sourceParliamentAfter: (files) =>
+      ` (www.parlament.ch; ${files}); Sprachen: Wikidata, in mehrsprachigen Kantonen von Hand ergänzt`,
+    // "Kantonsregierungen: Wikipedia, [Liste der …] (Stand 24. Juli 2026); Personendaten: Wikipedia und Wikidata"
+    sourceCantonal: "Kantonsregierungen: Wikipedia, ",
+    sourceCantonalAfter: (date, byHand) =>
+      ` (Fassung vom ${date}, für Waadt ergänzt); Geschlecht, Geburtsdaten und Porträts: Wikipedia-Artikel der Personen und Wikidata; Sprachen: Wikidata` +
+      (byHand ? `; für ${byHand} Mitglieder ohne genügend Angaben auf Wikipedia: Websites der Kantone und der Personen` : ""),
     dataGenerated: (date) => `Daten aufbereitet am ${date}`,
     creditsTitle: "Bildnachweise",
     creditsIntro:
       "Urheber und Lizenz jedes Bildes. Ein Klick auf den Namen öffnet die Bildseite auf Wikimedia Commons.",
     creditsCouncillors: "Mitglieder des Bundesrats",
     creditsCandidates: "Offizielle Kandidierende",
+    creditsParliament: "Mitglieder des National- und Ständerats",
+    creditsCantonal: "Mitglieder der Kantonsregierungen",
     creditsFlags: "Kantonsfahnen",
     creditAuthorUnknown: "Urheber unbekannt",
 

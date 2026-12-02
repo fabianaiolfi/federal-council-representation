@@ -98,6 +98,7 @@ function profileParams(choice) {
     age: choice.age,
     age_group: group?.key ?? "",
     region: choice.region,
+    canton: choice.cantonCode ?? "",
     ...(choice.name && { candidate: choice.name }),
   };
 }
@@ -165,7 +166,12 @@ function computeBase(data, today) {
     comparisons,
     versions,
     currentIndex,
-    candidates: data.candidates ?? [], // people for "Aus Liste wählen"
+    candidates: data.candidates ?? [], // people for "Offizielle Kandidierende"
+    // The 26 cantons for the editor: code, name, Grossregion, languages
+    cantons: data.cantons ?? [],
+    // "Weitere Politiker:innen": the members of both chambers and of
+    // the cantonal governments
+    parliamentarians: [...(data.parliament?.members ?? []), ...(data.cantonal?.members ?? [])],
     ageGroups: data.age.groups,
   };
 }
@@ -176,7 +182,12 @@ function computeBase(data, today) {
  * age on the day the version is measured.
  */
 function newMember(m, choice, day) {
-  const person = choice.personId ? base.candidates.find((p) => p.id === choice.personId) : null;
+  // A named person: an official candidate or a member of parliament
+  const person = choice.personId
+    ? base.candidates.find((p) => p.id === choice.personId)
+    : choice.parliamentarianId
+      ? base.parliamentarians.find((p) => p.id === choice.parliamentarianId)
+      : null;
   return {
     ...m,
     isNew: true,
@@ -187,12 +198,28 @@ function newMember(m, choice, day) {
     language: choice.language,
     region: choice.region,
     cantonCode: choice.cantonCode ?? null, // known for a person from the list only
-    canton: person?.canton ?? null,
+    canton: person?.canton ?? (choice.cantonCode ? cantonOf(choice.cantonCode)?.name : null) ?? null,
+    partyLabel: person?.partyLabel ?? null, // a member of parliament's own party ("EDU")
     parties: choice.party ? [{ party: choice.party, from: null }] : m.parties,
     age: choice.age,
     birthDate: `${String(Number(day.slice(0, 4)) - choice.age).padStart(4, "0")}${day.slice(4)}`,
     portrait: person?.portrait ?? null,
   };
+}
+
+/** A canton by its code ("VD"): { code, name, region, languages } */
+const cantonOf = (code) => base.cantons.find((c) => c.code === code);
+
+/**
+ * The canton of a profile, and what follows from it: the Grossregion, and
+ * the language if the profile's one isn't spoken there (the canton's main
+ * language instead).
+ */
+function setCanton(choice, code) {
+  const canton = cantonOf(code);
+  choice.cantonCode = code;
+  choice.region = canton.region;
+  if (!canton.languages.includes(choice.language)) choice.language = canton.languages[0];
 }
 
 /** Everything that is shown for the current `state`. */
@@ -488,11 +515,17 @@ function initialsAvatar(m) {
   return avatar;
 }
 
-/** Portrait photo, falling back to the initials if the image can't load. */
-function portrait(m) {
+/**
+ * Portrait photo, falling back to the initials if the image can't load.
+ * `deferred`: the address is kept in data-src until the photo is shown
+ * (choiceTable sets it for the rows on the current page), so a table with
+ * 246 rows downloads only the photos of the rows shown.
+ */
+function portrait(m, { deferred = false } = {}) {
   if (!m.portrait) return initialsAvatar(m);
   const img = el("img", "portrait");
-  img.src = m.portrait.image;
+  if (deferred) img.dataset.src = m.portrait.image;
+  else img.src = m.portrait.image;
   img.alt = ""; // decorative: the name is right next to it
   img.decoding = "async";
   img.addEventListener("error", () => img.replaceWith(initialsAvatar(m)));
@@ -574,7 +607,7 @@ function memberCard(m, v) {
     const party = base.comparisons.find((c) => c.key === "party");
     body.append(
       el("p", "member-name", m.name),
-      metaLine("p", "member-meta", party.choiceLabel(m.parties[0].party), m),
+      metaLine("p", "member-meta", m.partyLabel ?? party.choiceLabel(m.parties[0].party), m),
       el("p", "member-meta", t("insteadOf", m.replaces.name))
     );
     actions.append(
@@ -587,9 +620,10 @@ function memberCard(m, v) {
       el("p", "member-name", m.name),
       metaLine("p", "member-meta", partyName(m, day), m)
     );
-    // A member who is leaving: highlighted, with a clear button
+    // A member who is leaving: highlighted, the day they leave, a clear button
     if (canReplace(m, v)) {
       li.classList.add("is-leaving");
+      body.append(el("p", "member-meta", t("leavingOn", fmt.dateShort(m.leftOfficeDate))));
       actions.append(cardButton("replace", m.number, t("replaceButton"), "button button-small"));
     }
     li.append(portrait(m), body);
@@ -900,7 +934,10 @@ function setupReplacements() {
       case "replace":
       case "edit":
         openEditor(number);
-        track(button.dataset.action === "replace" ? "replace_open" : "replace_edit", seatParams(number));
+        track(button.dataset.action === "replace" ? "replace_open" : "replace_edit", {
+          ...seatParams(number),
+          ...(button.dataset.action === "replace" && { method: "card" }),
+        });
         break;
       case "undo":
         track("replace_undo", seatParams(number));
@@ -920,27 +957,91 @@ function setupReplacements() {
  * replaced member's profile, so nothing changes until the user picks
  * something different.
  */
-function openEditor(number) {
+function openEditor(number, { toTop = false } = {}) {
   const c = base.versions[state.index];
   const m = c.members.find((x) => x.number === number);
   const party = base.comparisons.find((x) => x.key === "party");
   const changes = (state.replacements[state.index] ??= {});
-  changes[number] ??= {
-    mode: "custom",
-    gender: m.gender,
-    party: party.choices(c.day) ? partyOn(m, c.day) : null,
-    language: m.language,
-    age: ageOn(m.birthDate, c.day),
-    region: m.region,
-  };
+  if (!changes[number]) {
+    changes[number] = {
+      mode: "custom",
+      gender: m.gender,
+      party: party.choices(c.day) ? partyOn(m, c.day) : null,
+      language: m.language,
+      age: ageOn(m.birthDate, c.day),
+    };
+    // The replaced member's canton (its Grossregion; its language if theirs isn't spoken there)
+    setCanton(changes[number], m.cantonCode);
+  }
   state.editing = number;
   renderEditor();
   update();
 
   const editor = $("editor");
   editor.hidden = false;
-  editor.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  const behavior = prefersReducedMotion() ? "auto" : "smooth";
+  if (toTop) {
+    // From the box, the intro or a link: the editor's top just below the navigator
+    const top = editor.getBoundingClientRect().top + window.scrollY - $("panel-head").offsetHeight - 16;
+    window.scrollTo({ top, behavior });
+  } else {
+    editor.scrollIntoView({ block: "nearest", behavior });
+  }
   editor.querySelector('.mode-button[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+/**
+ * The call to action above the cards: for each member of today's Council
+ * who has announced their resignation and is not replaced yet, "Guy
+ * Parmelin tritt am 31. Dezember 2026 zurück. Bestimme, wer ihn ersetzt …"
+ * and a button that opens the editor. Hidden while the editor is open.
+ */
+function updateCallToAction(v) {
+  const box = $("replace-cta");
+  const changes = state.replacements[state.index] ?? {};
+  const leaving = v.members.filter((m) => canReplace(m, v) && !changes[m.number]);
+  box.hidden = !leaving.length || state.editing !== null;
+  box.replaceChildren(
+    ...leaving.map((m) => {
+      const item = el("div", "replace-cta-item");
+      const text = el("div", "replace-cta-text");
+      text.append(
+        el("p", "replace-cta-title", t("ctaTitle", m.name, fmt.date(m.leftOfficeDate))),
+        el("p", "replace-cta-question", t("ctaQuestion", m.gender))
+      );
+      const button = el("button", "button replace-cta-button");
+      button.type = "button";
+      button.append(t("replaceButton"));
+      button.insertAdjacentHTML(
+        "beforeend",
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
+      );
+      button.addEventListener("click", () => openReplacement("cta", m.number));
+      item.append(portrait(m), text, button);
+      return item;
+    })
+  );
+}
+
+/**
+ * Open the editor for a member of today's Council who is leaving: from the
+ * box above the cards, the intro text ("Jetzt Guy Parmelin ersetzen") or a
+ * link to bundesrat.fyi/#ersetzen. Shows today's Council first if another
+ * one is shown; a member already replaced opens with their replacement.
+ */
+function openReplacement(method, number = null) {
+  if (base.currentIndex < 0) return;
+  if (state.index !== base.currentIndex) goTo(base.currentIndex);
+  const v = computeView();
+  const m = number !== null
+    ? v.version.members.find((x) => x.number === number)
+    : v.version.members.find((x) => canReplace(x, v));
+  if (!m) {
+    $("council-panel").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    return;
+  }
+  openEditor(m.number, { toTop: true });
+  track("replace_open", { ...seatParams(m.number), method });
 }
 
 /**
@@ -960,15 +1061,19 @@ function closeEditor({ refocus = true } = {}) {
   if (number === null) return;
   state.editing = null;
   $("editor").hidden = true;
+  updateCallToAction(computeView()); // the box above the cards may show again
   // Back to the card's "Bearbeiten" button (or "Ersetzen" after an undo)
   if (refocus) document.querySelector(`#council-list button[data-number="${number}"]`)?.focus();
 }
 
-/** One group of options (gender, party, language, Grossregion) as radio "chips". */
-function chipField(cmp, choice, day) {
+/**
+ * One group of options (gender, party, language) as radio "chips".
+ * `only`: offer just these options (the languages of the chosen canton).
+ */
+function chipField(cmp, choice, day, only = null) {
   const fieldset = el("fieldset", "editor-field");
   fieldset.append(el("legend", null, cmp.title));
-  let options = cmp.choices(day);
+  let options = only ?? cmp.choices(day);
   if (!options) {
     fieldset.append(el("p", "editor-note", t("editorNoParty")));
     return fieldset;
@@ -1040,22 +1145,22 @@ function makeCustom(choice) {
   choice.mode = "custom";
   delete choice.name;
   delete choice.personId;
-  delete choice.cantonCode;
-  delete choice.variant;
+  delete choice.parliamentarianId;
+  delete choice.variant; // the canton stays: it is part of the profile
   for (const button of $("editor").querySelectorAll(".mode-button")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === "custom"));
   }
 }
 
 /**
- * The three ways to replace a member. Clicking "Bestmögliche Person" again
- * shows the next of the equally good profiles.
+ * The four ways to replace a member: put a person together, an official
+ * candidate, a member of parliament, or the best possible profile.
  */
 function modeSwitch(choice) {
   const group = el("div", "modes");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", t("modeLabel"));
-  for (const mode of ["custom", "list", "best"]) {
+  for (const mode of ["custom", "list", "parliament", "best"]) {
     const button = el("button", "mode-button", t(`mode_${mode}`));
     button.type = "button";
     button.dataset.mode = mode;
@@ -1076,7 +1181,7 @@ function setMode(mode) {
   } else if (mode === "custom") {
     makeCustom(choice);
   } else {
-    choice.mode = "list"; // the profile stays until a person is picked
+    choice.mode = mode; // "list" or "parliament": the profile stays until a person is picked
   }
   if (mode !== "best") track("replace_mode", { mode });
   renderEditor();
@@ -1085,8 +1190,8 @@ function setMode(mode) {
 }
 
 /**
- * Every profile for this seat (gender × party × language × age group ×
- * Grossregion) that
+ * Every profile for this seat (gender × party × canton × age group; in a
+ * canton with several languages, each of them) that
  * gives the highest overall score, with the other members as they are
  * (including the user's other replacements). Ages: the middle of each group.
  */
@@ -1107,10 +1212,10 @@ function bestProfiles() {
   let profiles = [];
   for (const gender of byKey.gender.choices(day))
     for (const party of parties)
-      for (const language of byKey.language.choices(day))
-        for (const age of ages)
-          for (const region of byKey.region.choices(day)) {
-            const profile = { gender, party, language, age, region };
+      for (const canton of base.cantons)
+        for (const language of canton.languages)
+          for (const age of ages) {
+            const profile = { gender, party, language, age, region: canton.region, cantonCode: canton.code };
             const members = [...others, newMember(seat, profile, day)];
             const score = average(base.comparisons.map((cmp) => evaluate(cmp, members, day)));
             if (score > best + 1e-9) {
@@ -1128,23 +1233,344 @@ function applyBest(choice, variant) {
   const k = variant % profiles.length;
   delete choice.name;
   delete choice.personId;
-  delete choice.cantonCode;
-  Object.assign(choice, profiles[k], { mode: "best", variant: k, variants: profiles.length });
+  delete choice.parliamentarianId;
+  Object.assign(choice, profiles[k], { mode: "best", variant: k, variants: profiles.length }); // with its canton
 }
 
-/** Mode "Selbst zusammenstellen": the five fields. */
+/**
+ * Mode "Selbst zusammenstellen": gender, canton, party, age. The canton
+ * gives the Grossregion and the language; for a canton with several
+ * languages (Bern, Freiburg, Wallis, Graubünden) the language can be
+ * chosen among them.
+ */
 function customPanel(choice, day) {
   const fields = el("div", "editor-fields");
-  for (const cmp of base.comparisons) {
-    fields.append(cmp.key === "age" ? ageField(choice) : chipField(cmp, choice, day));
-  }
+  const byKey = Object.fromEntries(base.comparisons.map((cmp) => [cmp.key, cmp]));
+  // The language field: only for a canton with several languages
+  const languageSlot = el("div", "editor-slot");
+  const showLanguages = () => {
+    const languages = cantonOf(choice.cantonCode)?.languages ?? [];
+    languageSlot.replaceChildren(...(languages.length > 1 ? [chipField(byKey.language, choice, day, languages)] : []));
+  };
+  fields.append(
+    el("p", "editor-note", t("customIntro")),
+    chipField(byKey.gender, choice, day),
+    cantonField(choice, showLanguages),
+    languageSlot, // right after the canton it depends on
+    chipField(byKey.party, choice, day),
+    ageField(choice)
+  );
+  showLanguages();
   return fields;
 }
 
 /**
+ * The canton, as a list to choose from (alphabetical), with its flag next
+ * to it. Changing it sets the Grossregion and, if needed, the language.
+ */
+function cantonField(choice, onChange) {
+  const field = el("div", "editor-field");
+  const id = "editor-canton";
+  const label = el("label", "editor-label", t("editorCanton"));
+  label.htmlFor = id;
+  const select = el("select", "canton-select");
+  select.id = id;
+  const cantons = [...base.cantons].sort((a, b) => a.name.localeCompare(b.name, "de"));
+  for (const canton of cantons) {
+    const option = el("option", null, canton.name);
+    option.value = canton.code;
+    option.selected = canton.code === choice.cantonCode;
+    select.append(option);
+  }
+  const row = el("div", "canton-row");
+  const flagSlot = el("span", "canton-flag");
+  const showFlag = () => {
+    const canton = cantonOf(choice.cantonCode);
+    const flag = cantonFlag(canton.code, canton.name);
+    delete flag.dataset.canton; // no hover label: the list next to it names the canton
+    flagSlot.replaceChildren(flag);
+  };
+  select.addEventListener("change", () => {
+    setCanton(choice, select.value);
+    makeCustom(choice);
+    showFlag();
+    onChange();
+    update();
+    track("replace_field", { field: "canton", choice: select.value });
+  });
+  showFlag();
+  row.append(flagSlot, select);
+  field.append(label, row);
+  return field;
+}
+
+/**
+ * The overall score with `choice` in the seat being replaced (the other
+ * members as they are, including the user's other replacements), as the
+ * change against the real Council.
+ */
+function seatChange(choice, day) {
+  const c = base.versions[state.index];
+  const changes = state.replacements[state.index] ?? {};
+  const seat = c.members.find((m) => m.number === state.editing);
+  const members = c.members.map((m) =>
+    m === seat ? newMember(m, choice, day) : changes[m.number] ? newMember(m, changes[m.number], day) : m
+  );
+  return average(base.comparisons.map((cmp) => evaluate(cmp, members, day))) - c.overall;
+}
+
+/** The profile of a named person (official candidate or member of parliament) in the seat. */
+function personChoice(person, day, hasParties, mode, idKey) {
+  return {
+    mode,
+    [idKey]: person.id,
+    name: person.name,
+    gender: person.gender,
+    party: hasParties ? person.party : null,
+    language: person.language,
+    region: person.region,
+    cantonCode: person.cantonCode,
+    age: ageOn(person.birthDate, day),
+  };
+}
+
+/** Rows per page in the tables of the editor */
+const TABLE_PAGE = 10;
+
+/** "Barandún" -> "barandun": for comparing names when searching */
+const searchable = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * A table to choose from in the editor (official candidates, members of
+ * parliament, best profiles). Each row: a small picture and the name, the
+ * `columns` in between, and the change in the overall score. Sorted by the
+ * change, highest first; the header of that column switches the order. A
+ * click anywhere on a row chooses it (each row has a radio button for the
+ * keyboard). Long tables are split into pages of `TABLE_PAGE` rows.
+ *
+ *   columns: [{ label, className }]             the columns in between
+ *   rows:    [{ id, name, suffix, picture, cells, meta, change, choose }]
+ *            suffix (optional): shown after the name, not bold ("Nationalrätin")
+ *   search:  the name header is a search field ("Suchen") that filters the
+ *            rows by name as you type (capitals and accents don't matter)
+ *            cells: one per column; meta: the same as one line under the
+ *            name (phones show only name and change); choose(rank): the
+ *            row was chosen
+ */
+function choiceTable({ label, group, mode, nameLabel, columns, rows, selectedId, search = false }) {
+  const fieldset = el("fieldset", "editor-field");
+  fieldset.append(el("legend", "visually-hidden", label));
+
+  // Header: name, the columns, the change (a button that sorts)
+  const headRow = el("tr");
+  const th = (text, className) => {
+    const cell = el("th", className, text);
+    cell.scope = "col";
+    headRow.append(cell);
+    return cell;
+  };
+  const nameHead = th(search ? undefined : nameLabel, "col-name");
+  let query = "";
+  if (search) {
+    // "🔍 Suchen" instead of "Name": filters the rows as you type
+    const field = el("label", "table-search");
+    field.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>'
+    );
+    const input = el("input");
+    input.type = "search";
+    input.placeholder = t("tableSearch");
+    input.setAttribute("aria-label", t("tableSearchLabel"));
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    // A black × clears the field; shown whenever it has text (the
+    // browser's own × only shows on hover and can't be styled reliably)
+    const clear = el("button", "search-clear");
+    clear.type = "button";
+    clear.hidden = true;
+    clear.setAttribute("aria-label", t("tableSearchClear"));
+    clear.insertAdjacentHTML(
+      "beforeend",
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    );
+    input.addEventListener("input", () => {
+      query = searchable(input.value.trim());
+      clear.hidden = input.value === "";
+      page = 0;
+      render();
+      if (query) trackOnce("table_search", { mode }); // once per page view; never what was typed
+    });
+    clear.addEventListener("click", () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+    field.append(input, clear);
+    nameHead.append(field);
+  }
+  for (const col of columns) th(col.label, col.className);
+  const changeHead = th(undefined, "col-change");
+  const sort = el("button", "sort-button");
+  sort.type = "button";
+  sort.append(el("span", null, t("tableChange")));
+  sort.insertAdjacentHTML(
+    "beforeend",
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'
+  );
+  changeHead.append(sort);
+  const head = el("thead");
+  head.append(headRow);
+
+  // One row per choice (built once; sorting and paging only move and hide them)
+  const body = el("tbody");
+  const items = rows.map((row) => {
+    const tr = el("tr");
+    const input = el("input", "row-input");
+    input.type = "radio";
+    input.name = group;
+    input.value = row.id;
+    input.checked = row.id === selectedId;
+    input.addEventListener("change", () => row.choose(order.indexOf(item) + 1));
+    const text = el("span", "row-text");
+    const meta = el("span", "row-meta");
+    meta.setAttribute("aria-hidden", "true"); // the columns say the same
+    meta.append(...row.meta);
+    const title = el("span", "row-title", row.name);
+    if (row.suffix) title.append(" ", el("span", "row-suffix", row.suffix));
+    text.append(title, meta);
+    const name = el("label", "row-name");
+    name.append(input, row.picture, text);
+    const nameCell = el("td", "col-name");
+    nameCell.append(name);
+    tr.append(nameCell);
+    columns.forEach((col, i) => {
+      const cell = el("td", col.className);
+      cell.append(row.cells[i]);
+      tr.append(cell);
+    });
+    tr.append(el("td", "col-change", signedPoints(row.change)));
+    // The whole row chooses (the name cell is a label already)
+    tr.addEventListener("click", (e) => {
+      if (!e.target.closest("label")) input.click();
+    });
+    const item = { row, tr };
+    return item;
+  });
+
+  let descending = true;
+  let order = []; // every row, sorted
+  let page = 0;
+  let pages = Math.ceil(items.length / TABLE_PAGE);
+
+  // Shown when a search finds nobody
+  const empty = el("tr", "table-empty");
+  const emptyCell = el("td");
+  emptyCell.colSpan = columns.length + 2;
+  empty.append(emptyCell);
+
+  // Pages: ‹ Seite 2 von 25 › (only for more than one page)
+  const pager = el("nav", "pager");
+  pager.setAttribute("aria-label", t("tablePages"));
+  const arrow = (path, labelKey) => {
+    const button = el("button", "nav-btn pager-btn");
+    button.type = "button";
+    button.setAttribute("aria-label", t(labelKey));
+    button.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`);
+    return button;
+  };
+  const prev = arrow("M15 5l-7 7 7 7", "tablePrev");
+  const next = arrow("M9 5l7 7-7 7", "tableNext");
+  const status = el("span", "pager-status");
+  status.setAttribute("aria-live", "polite");
+  pager.append(prev, status, next);
+
+  function render() {
+    order = [...items].sort((a, b) =>
+      (descending ? b.row.change - a.row.change : a.row.change - b.row.change) ||
+      a.row.name.localeCompare(b.row.name)
+    );
+    // A search keeps the rows whose name contains it; pages count only those
+    const matches = query ? order.filter((item) => searchable(item.row.name).includes(query)) : order;
+    pages = Math.max(1, Math.ceil(matches.length / TABLE_PAGE));
+    page = Math.min(page, pages - 1);
+    emptyCell.textContent = t("tableNoMatch");
+    body.replaceChildren(...order.map((item) => item.tr), ...(matches.length ? [] : [empty]));
+    for (const item of order) item.tr.hidden = true;
+    matches.forEach((item, i) => {
+      item.tr.hidden = Math.floor(i / TABLE_PAGE) !== page;
+      // Photos load once their row is shown
+      if (!item.tr.hidden) {
+        for (const img of item.tr.querySelectorAll("img[data-src]")) {
+          img.src = img.dataset.src;
+          delete img.dataset.src;
+        }
+      }
+    });
+    status.textContent = t("tablePage", page + 1, pages);
+    prev.disabled = page === 0;
+    next.disabled = page === pages - 1;
+    pager.hidden = pages <= 1;
+    changeHead.setAttribute("aria-sort", descending ? "descending" : "ascending");
+    sort.classList.toggle("is-ascending", !descending);
+    sort.setAttribute("aria-label", t(descending ? "tableSortAscending" : "tableSortDescending"));
+  }
+
+  // Start on the page with the chosen row
+  descending = true;
+  order = [...items].sort((a, b) => b.row.change - a.row.change || a.row.name.localeCompare(b.row.name));
+  const chosen = order.findIndex((item) => item.row.id === selectedId);
+  page = chosen > 0 ? Math.floor(chosen / TABLE_PAGE) : 0;
+
+  sort.addEventListener("click", () => {
+    descending = !descending;
+    page = 0;
+    render();
+    track("table_sort", { mode, order: descending ? "descending" : "ascending" });
+  });
+  const turn = (step) => {
+    page = Math.min(pages - 1, Math.max(0, page + step));
+    render();
+    track("table_page", { mode, page: page + 1 });
+  };
+  prev.addEventListener("click", () => turn(-1));
+  next.addEventListener("click", () => turn(1));
+
+  const table = el("table", "people-table");
+  table.append(head, body);
+  fieldset.append(table, pager);
+  render();
+  return fieldset;
+}
+
+/**
+ * The columns and row of a named person: Kanton (flag) | Partei. The
+ * chamber, for members of parliament, follows the name ("Léonore Porchet
+ * Nationalrätin").
+ */
+function personRow(person, choice, day, onChoose) {
+  const party = base.comparisons.find((cmp) => cmp.key === "party");
+  const partyName = person.partyLabel ?? party.choiceLabel(person.party);
+  return {
+    id: person.id,
+    name: person.name,
+    suffix: person.chamber ? t("chamberMember", person.chamber, person.gender) : null,
+    picture: portrait(person, { deferred: true }), // loaded once its row is shown
+    cells: [cantonFlag(person.cantonCode, person.canton), partyName],
+    meta: [cantonFlag(person.cantonCode, person.canton), partyName], // phones: under the name
+    change: seatChange(choice, day),
+    choose: (rank) => onChoose(choice, person, rank),
+  };
+}
+
+const PERSON_COLUMNS = () => [
+  { label: t("tableCanton"), className: "col-flag" },
+  { label: t("tableParty"), className: "col-party" },
+];
+
+/**
  * Mode "Offizielle Kandidierende": the people from data/candidates.csv, as
- * cards like the Council's (portrait, name, party · flag). The whole card
- * is the radio button.
+ * a table sorted by the change in the overall score.
  */
 function listPanel(choice, day) {
   const panel = el("div", "editor-fields");
@@ -1158,96 +1584,124 @@ function listPanel(choice, day) {
     panel.append(el("p", "editor-note", t("listNoneEligible")));
     return panel;
   }
-  const party = base.comparisons.find((cmp) => cmp.key === "party");
-  const hasParties = Boolean(party.choices(day));
+  const hasParties = Boolean(base.comparisons.find((cmp) => cmp.key === "party").choices(day));
+  const seat = base.versions[state.index].members.find((m) => m.number === state.editing);
+  panel.append(el("p", "editor-note", t("listIntro", people.length, partyName(seat, day), seat.name)));
+  const onChoose = (profile, person) => {
+    Object.assign(choice, profile);
+    delete choice.parliamentarianId;
+    delete choice.variant;
+    update();
+    track("candidate_select", { candidate: person.name, party: person.party });
+  };
+  panel.append(
+    choiceTable({
+      label: t("mode_list"),
+      group: "editor-person",
+      mode: "list",
+      nameLabel: t("tableName"),
+      columns: PERSON_COLUMNS(),
+      rows: people.map((p) => personRow(p, personChoice(p, day, hasParties, "list", "personId"), day, onChoose)),
+      selectedId: choice.personId,
+    })
+  );
+  return panel;
+}
 
-  const fieldset = el("fieldset", "editor-field");
-  fieldset.append(el("legend", "visually-hidden", t("mode_list")));
-  const list = el("div", "person-grid");
-  for (const person of people) {
-    const age = ageOn(person.birthDate, day);
-    const row = el("label", "person");
-    const input = el("input");
-    input.type = "radio";
-    input.name = "editor-person";
-    input.value = person.id;
-    input.checked = choice.personId === person.id;
-    input.addEventListener("change", () => {
-      Object.assign(choice, {
-        mode: "list",
-        personId: person.id,
-        name: person.name,
-        gender: person.gender,
-        party: hasParties ? person.party : null,
-        language: person.language,
-        region: person.region,
-        cantonCode: person.cantonCode,
-        age,
-      });
-      delete choice.variant;
-      update();
-      track("candidate_select", { candidate: person.name, party: person.party });
-    });
-    const card = el("span", "person-card");
-    const text = el("span", "person-text");
-    text.append(
-      el("span", "person-name", person.name),
-      metaLine("span", "person-meta", party.choiceLabel(person.party), person)
-    );
-    card.append(portrait(person), text);
-    row.append(input, card);
-    list.append(row);
+/**
+ * Mode "Weitere Politiker:innen": every member of the National
+ * Council and the Council of States still in office, as a table sorted by
+ * the change in the overall score (the best fits first), in pages.
+ */
+function parliamentPanel(choice, day) {
+  const panel = el("div", "editor-fields");
+  const people = base.parliamentarians.filter(
+    (p) => (!p.leftOfficeDate || p.leftOfficeDate > day) && ageOn(p.birthDate, day) >= 18
+  );
+  if (!people.length) {
+    panel.append(el("p", "editor-note", t("parliamentEmpty")));
+    return panel;
   }
-  fieldset.append(list);
-  panel.append(fieldset);
+  panel.append(el("p", "editor-note", t("parliamentIntro", people.length)));
+  const hasParties = Boolean(base.comparisons.find((cmp) => cmp.key === "party").choices(day));
+  const onChoose = (profile, person, rank) => {
+    Object.assign(choice, profile);
+    delete choice.personId;
+    delete choice.variant;
+    update();
+    track("parliamentarian_select", {
+      parliamentarian: person.name,
+      party: person.partyLabel,
+      chamber: person.chamber,
+      rank,
+    });
+  };
+  panel.append(
+    choiceTable({
+      label: t("mode_parliament"),
+      group: "editor-parliamentarian",
+      mode: "parliament",
+      nameLabel: t("tableName"),
+      columns: PERSON_COLUMNS(),
+      rows: people.map((p) =>
+        personRow(p, personChoice(p, day, hasParties, "parliament", "parliamentarianId"), day, onChoose)
+      ),
+      selectedId: choice.parliamentarianId,
+      search: true, // "Suchen" instead of "Name"
+    })
+  );
   return panel;
 }
 
 /**
  * Mode "Bestmögliche Person": every profile that raises the overall score
- * the most, as cards in a grid like the candidates'. Choosing a card makes
- * it the new member.
+ * the most, as a table like the others: Profil ("Frau, 29 Jahre"; in a
+ * canton with several languages followed by the language) | Kanton (flag) |
+ * Partei | Änderung. Choosing a row makes it the new member.
  */
 function bestPanel(choice) {
   const panel = el("div", "editor-fields");
+  const day = base.versions[state.index].day;
   const profiles = bestProfiles();
   panel.append(el("p", "editor-note", t("bestIntro", profiles.length)));
   const byKey = Object.fromEntries(base.comparisons.map((cmp) => [cmp.key, cmp]));
+  const change = seatChange(profiles[0], day); // the same for all of them
 
-  const fieldset = el("fieldset", "editor-field");
-  fieldset.append(el("legend", "visually-hidden", t("mode_best")));
-  const grid = el("div", "person-grid");
-  profiles.forEach((profile, k) => {
-    const row = el("label", "person");
-    const input = el("input");
-    input.type = "radio";
-    input.name = "editor-best";
-    input.value = k;
-    input.checked = choice.variant === k;
-    input.addEventListener("change", () => {
-      applyBest(choice, k);
-      update();
-      track("best_select", { variant: k + 1, variants: profiles.length, ...profileParams(choice) });
-    });
+  const rows = profiles.map((profile, k) => {
+    const canton = cantonOf(profile.cantonCode);
+    const party = profile.party ? byKey.party.choiceLabel(profile.party) : "–";
     const avatar = el("span", `avatar avatar-${profile.gender} avatar-new`, t("newShort"));
     avatar.setAttribute("aria-hidden", "true");
-    const text = el("span", "person-text");
-    text.append(
-      // "Frau, 52 Jahre" / "Genferseeregion · SVP · Französisch"
-      el("span", "person-name", t("bestName", byKey.gender.choiceLabel(profile.gender), profile.age)),
-      el("span", "person-meta", [
-        byKey.region.choiceLabel(profile.region),
-        profile.party && byKey.party.choiceLabel(profile.party),
-        profile.language === "other" ? t("languageName_otherSingular") : byKey.language.longLabel(profile.language),
-      ].filter(Boolean).join(" · "))
-    );
-    const card = el("span", "person-card");
-    card.append(avatar, text);
-    row.append(input, card);
-    grid.append(row);
+    return {
+      id: String(k),
+      name: t("bestName", byKey.gender.choiceLabel(profile.gender), profile.age), // "Frau, 29 Jahre"
+      // Bern, Freiburg, Wallis, Graubünden: which of the canton's languages
+      suffix: canton.languages.length > 1 ? t(`languageName_${profile.language}`) : null,
+      picture: avatar,
+      cells: [cantonFlag(canton.code, canton.name), party],
+      meta: [cantonFlag(canton.code, canton.name), party], // phones: under the name
+      change,
+      choose: () => {
+        applyBest(choice, k);
+        update();
+        track("best_select", { variant: k + 1, variants: profiles.length, ...profileParams(choice) });
+      },
+    };
   });
-  fieldset.append(grid);
-  panel.append(fieldset);
+  panel.append(
+    choiceTable({
+      label: t("mode_best"),
+      group: "editor-best",
+      mode: "best",
+      nameLabel: t("tableProfile"),
+      columns: [
+        { label: t("tableCanton"), className: "col-flag" },
+        { label: t("tableParty"), className: "col-party" },
+      ],
+      rows,
+      selectedId: String(choice.variant),
+    })
+  );
   return panel;
 }
 
@@ -1262,6 +1716,7 @@ function renderEditor() {
 
   const panel =
     choice.mode === "list" ? listPanel(choice, c.day)
+    : choice.mode === "parliament" ? parliamentPanel(choice, c.day)
     : choice.mode === "best" ? bestPanel(choice)
     : customPanel(choice, c.day);
 
@@ -1314,6 +1769,7 @@ function update() {
   const v = computeView();
   updateNavigator(v);
   updateCouncil(v);
+  updateCallToAction(v);
   updateComparisons(v);
   updateEditor(v);
   renderHistory();
@@ -1362,10 +1818,30 @@ function setupSectionTracking() {
   window.addEventListener("analytics-consent", () => visible.forEach(send));
 }
 
+/**
+ * "#ersetzen" opens the editor for the member who is leaving: links in the
+ * texts ("Jetzt Guy Parmelin ersetzen") and arriving with
+ * bundesrat.fyi/#ersetzen (e.g. from a post). On arrival, the intro text is
+ * loaded first, so the page doesn't move after scrolling to the editor.
+ */
+function setupReplaceLinks(content) {
+  const LINK = "#ersetzen";
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.(`a[href="${LINK}"]`);
+    if (!a) return;
+    e.preventDefault();
+    openReplacement("intro");
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === LINK) openReplacement("link");
+  });
+  if (location.hash === LINK) content.then(() => openReplacement("link"));
+}
+
 async function main() {
   setupStaticText();
   setupAnalytics(); // consent banner; Google Analytics only after consent
-  loadContent(); // longer texts (Markdown), loaded alongside the data
+  const content = loadContent(); // longer texts (Markdown), loaded alongside the data
 
   let data;
   try {
@@ -1386,6 +1862,7 @@ async function main() {
     setupFlagLabels();
     update();
     setupSectionTracking();
+    setupReplaceLinks(content);
   } catch (err) {
     return showError("renderError", err); // e.g. old cached files mixed with new ones
   }
