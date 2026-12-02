@@ -87,6 +87,11 @@ PARLIAMENT_FILES = {
 }
 PARLIAMENT_WIKIDATA_PATH = ROOT / "data" / "wikidata_parliament.json"
 CANTONAL_PATH = ROOT / "data" / "cantonal_governments.csv"
+# Languages of the members of parliament and of the cantonal governments
+# (fetch_languages.py), and hand-checked corrections (one row per person,
+# with its source) where Wikidata has none or is misleading
+POLITICIAN_LANGUAGES_PATH = ROOT / "data" / "wikidata_languages.json"
+LANGUAGE_CORRECTIONS_PATH = ROOT / "data" / "language_corrections.csv"
 CANTONAL_CREDITS_PATH = ROOT / "data" / "wikidata_cantonal.json"
 # Completed by hand, where Wikipedia has not enough information (no article,
 # no birth date): one row per member, with its sources. Its values replace
@@ -564,6 +569,41 @@ def main_language(c: dict, wd: dict) -> str:
     return CANTON_LANGUAGE.get(c["canton"], "de")
 
 
+def politician_languages():
+    """
+    language(name, canton code, Wikidata item) for the members of parliament
+    and of the cantonal governments: a hand-checked correction; else as for
+    the Federal Councillors (main_language): the native language on
+    Wikidata, else the only national language they speak, else the canton's
+    majority language. So e.g. a German speaker from Upper Valais is not
+    counted as French-speaking.
+    """
+    wikidata = (json.loads(POLITICIAN_LANGUAGES_PATH.read_text(encoding="utf-8"))
+                if POLITICIAN_LANGUAGES_PATH.exists() else {})
+    corrections = {}
+    if LANGUAGE_CORRECTIONS_PATH.exists():
+        with LANGUAGE_CORRECTIONS_PATH.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                if row["language"] not in ("de", "fr", "it", "rm"):
+                    sys.exit(f"{LANGUAGE_CORRECTIONS_PATH.relative_to(ROOT)}: {row['name']}: "
+                             f"unknown language '{row['language']}' (use de, fr, it or rm).")
+                corrections[(row["canton"], row["name"])] = row["language"]
+
+    def language(name: str, code: str, qid: str | None) -> str:
+        if (code, name) in corrections:
+            return corrections[(code, name)]
+        wd = wikidata.get(qid or "", {})
+        native = {LANGUAGE_CODES[l] for l in wd.get("nativeLanguages", []) if l in LANGUAGE_CODES}
+        spoken = {LANGUAGE_CODES[l] for l in wd.get("spokenLanguages", []) if l in LANGUAGE_CODES}
+        if len(native) == 1:
+            return native.pop()
+        if len(spoken) == 1:
+            return spoken.pop()
+        return CANTON_LANGUAGE.get(CANTONS[code], "de")
+
+    return language
+
+
 # Commons often has no real author name: "Unknown author" (twice, from two
 # HTML elements), "nicht bekannt / unknown", … These become None, shown as
 # "Urheber unbekannt" on the Quellen page.
@@ -727,11 +767,12 @@ def load_parliamentarians() -> list[dict]:
     """
     The members of parliament offered in "Weitere Politiker:innen".
     Gender, party (as in the BFS statistics; see parliament_party), language
-    (the canton's majority language), Grossregion and birth date; unknown
-    values stop the script with a message.
+    (see politician_languages), Grossregion and birth date; unknown values
+    stop the script with a message.
     """
     wikidata = (json.loads(PARLIAMENT_WIKIDATA_PATH.read_text(encoding="utf-8"))
                 if PARLIAMENT_WIKIDATA_PATH.exists() else {})
+    language = politician_languages()
     members = []
     for row in sorted(parliament_rows(), key=lambda r: (r["chamber"], r["LastName"], r["FirstName"])):
         name = f"{row['FirstName']} {row['LastName']}"
@@ -749,7 +790,7 @@ def load_parliamentarians() -> list[dict]:
             "gender": gender,
             "party": party,
             "partyLabel": party_shown,
-            "language": CANTON_LANGUAGE.get(CANTONS[code], "de"),
+            "language": language(name, code, wikidata.get(parliament_key(row), {}).get("wikidata")),
             "birthDate": dmy_to_iso(row["DateOfBirth"]),
             "canton": CANTONS[code],
             "cantonCode": code,
@@ -794,8 +835,9 @@ def load_cantonal_members() -> list[dict]:
     The members of the cantonal governments with gender and birth date
     (the others have not enough information on Wikipedia: see
     fetch_cantonal_governments.py). Party as in CANTONAL_PARTIES, language
-    the canton's majority language, birth year only -> 1 July.
+    see politician_languages, birth year only -> 1 July.
     """
+    language = politician_languages()
     credits = (json.loads(CANTONAL_CREDITS_PATH.read_text(encoding="utf-8"))["portraits"]
                if CANTONAL_CREDITS_PATH.exists() else {})
     members = []
@@ -816,7 +858,7 @@ def load_cantonal_members() -> list[dict]:
             "gender": row["gender"],
             "party": party,
             "partyLabel": CANTONAL_PARTY_LABELS.get(row["party"], row["party"]),
-            "language": CANTON_LANGUAGE.get(CANTONS[code], "de"),
+            "language": language(row["name"], code, row["wikidata"]),
             "birthDate": birth,
             "canton": CANTONS[code],
             "cantonCode": code,

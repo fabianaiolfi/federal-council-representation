@@ -281,7 +281,7 @@ The members of both chambers come from two Excel files exported from
 | Current members | `Active` | only `1`; the files have one row per mandate, sometimes repeated, so each person is kept once (200 + 46) |
 | Gender | `GenderAsString` | `f` / `m` |
 | Party | `PartyName`, `ParlGroupName` | the six large parties by their name (`PARLIAMENT_PARTIES`); a member of a small party counts as the party of their parliamentary group (`PARLIAMENT_GROUPS`: EDU, Lega, MCG with the SVP group as SVP, EVP as Mitte, BastA! and Zug's Alternative – die Grünen as GRÜNE, Basel's LDP as FDP). The table still shows their own party (`PartyAbbreviation`). A member without a group keeps their own party if the BFS statistics name it (`SMALL_PARTIES`; Mauro Poggia, MCG). A new party or group stops the script with a message. |
-| Language | `CantonAbbreviation` | the canton's majority language (French in FR, GE, JU, NE, VD, VS; Italian in TI; else German). Bilingual cantons get one language. |
+| Language | (Wikidata) | as for the Federal Councillors: the native language on Wikidata; else the only national language they are listed as speaking; else the canton's majority language (French in FR, GE, JU, NE, VD, VS; Italian in TI; else German). See "Languages of the members of parliament and of the cantonal governments" below. |
 | Grossregion, flag | `CantonAbbreviation` | the canton code as it is (AR, AI, …) |
 | Age | `DateOfBirth` | on the day the Council is measured |
 | Still in office | `DateLeaving` | a member who has left by then is not offered |
@@ -301,8 +301,8 @@ chosen. In November 2026 only Roberta Soldati has none (no photo on Wikidata or
 Wikimedia Commons) and gets her initials.
 
 To update: replace the two Excel files with a new export (keep the names or
-change `PARLIAMENT_FILES`), then run `python3 scripts/fetch_wikidata.py` and
-`python3 scripts/build_data.py`.
+change `PARLIAMENT_FILES`), then run `python3 scripts/fetch_wikidata.py`,
+`python3 scripts/fetch_languages.py` and `python3 scripts/build_data.py`.
 
 ## Members of the cantonal governments
 
@@ -347,10 +347,42 @@ hand.
   party of FDP.Die Liberalen Schweiz) as FDP; the CSP Obwalden as the BFS
   category CSP; independents ("parteilos", Pierre Maudet's LJS) as "Übrige".
   The table shows the party as on Wikipedia.
+- **Language:** as for the members of parliament (next section).
 - **Office** after the name: Regierungsrätin / Regierungsrat; Staatsrätin /
   Staatsrat in FR, GE, NE, VD, VS and TI; Ministerin / Minister in JU;
   "Mitglied der Standeskommission" in AI. Official candidates who are members
   of a cantonal government get their office too (same name and canton).
+
+## Languages of the members of parliament and of the cantonal governments
+
+```bash
+python3 scripts/fetch_languages.py   # then: python3 scripts/build_data.py
+```
+
+The script asks Wikidata for the native language (P103) and the languages
+spoken (P1412) of everyone in "Weitere Politiker:innen" (their Wikidata items
+come from `data/wikidata_parliament.json` and
+`data/cantonal_governments.csv`) and writes `data/wikidata_languages.json`.
+`build_data.py` then uses the same rule as for the Federal Councillors: the
+native language; else the only national language they are listed as
+speaking; else the canton's majority language. Before this, everyone got
+their canton's majority language, so e.g. German speakers from Upper Valais
+counted as French-speaking (Michael Graber: −2.0 instead of −3.0 percentage
+points in December 2026), and the same person could have two different
+values under "Offizielle Kandidierende" and "Weitere Politiker:innen".
+
+- **Corrected by hand** (`data/language_corrections.csv`: canton, name,
+  language, source): people in the bilingual and trilingual cantons (BE, FR,
+  VS, GR) for whom Wikidata names no single language and the canton's
+  majority language would be wrong. In December 2026: Gerhard Andrey,
+  Olivier Curty (German, Fribourg), Beat Rieder (German, Valais), Manfred
+  Bühler (French, Bern), Martin Candinas, Jon Domenic Parolini (Romansh,
+  Graubünden). The others there without a language on Wikidata were checked
+  too: the canton's majority language is right for them.
+- **Native language counts:** Tamara Funiciello (BE), Cédric Wermuth (AG) and
+  Jacqueline de Quattro (VD) count as Italian-speaking, Jon Pult (GR) as
+  Romansh-speaking, as Wikidata names this as their native language (as for
+  the Federal Councillors).
 
 ## Canton flags
 
@@ -566,6 +598,8 @@ data/
   cantonal_governments.csv      members of the cantonal governments (fetch_cantonal_governments.py)
   cantonal_governments_manual.csv  completed by hand, with sources (replaces Wikipedia's values)
   wikidata_cantonal.json        their portraits and the version of the Wikipedia list read
+  wikidata_languages.json       written by fetch_languages.py (languages of the members of parliament and governments)
+  language_corrections.csv      their languages checked by hand, with sources
   flags.json                    written by fetch_flags.py (credits of the flags)
 scripts/
   build_data.py                 builds site/data/data.json (CSV + BFS API)
@@ -573,6 +607,7 @@ scripts/
   fetch_wikidata.py             birth dates, languages, portraits (Wikidata)
   fetch_flags.py                canton flags (Wikimedia Commons)
   fetch_cantonal_governments.py members of the cantonal governments (Wikipedia, Wikidata)
+  fetch_languages.py            languages of the members of parliament and governments (Wikidata)
   serve.py                      local web server without browser caching
 site/                           the web app (static files; this folder is published)
   index.html                    page structure (main page)
