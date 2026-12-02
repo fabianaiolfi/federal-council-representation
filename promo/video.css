@@ -150,7 +150,7 @@ h1 {
 /* One person at a time: all boxes in the same place, cross-fading */
 .slot {
   position: relative;
-  height: 142px;
+  height: 164px;
   margin-top: 12px;
 }
 
@@ -164,11 +164,6 @@ h1 {
   padding: 14px 22px 14px 14px;
 }
 
-/* Guy Parmelin, who is leaving: light red, as on the website */
-.person.is-leaving {
-  background: #fde9e8;
-}
-
 .portrait {
   display: block;
   width: 90px;
@@ -176,6 +171,14 @@ h1 {
   object-fit: cover;
   object-position: center 20%;
   background: var(--line);
+}
+
+/* Above the name: "SVP-Zweierticket", "Sprengkandidatin" */
+.tag {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
 }
 
 .name {
@@ -223,6 +226,13 @@ h1 {
 .result span {
   font-size: 14px;
   color: var(--ink-2);
+}
+
+/* Below the person: the other politicians on the website */
+.more {
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 650;
 }
 
 /* Photo credits: the same in every frame */

@@ -1,7 +1,9 @@
 /**
  * video.js — a self-playing animation (10 seconds, loops seamlessly) for a
  * LinkedIn video: how the Gesamtübereinstimmung would change if Guy
- * Parmelin were replaced by one of three official candidates.
+ * Parmelin were replaced by one of the SVP's two official candidates
+ * (Zweierticket) or by the Greens' Sprengkandidatin, and that almost 400
+ * more politicians can be chosen on the website.
  *
  * The numbers are calculated from site/data/data.json with the website's
  * own building blocks (the five comparisons, the versions of the Council,
@@ -25,10 +27,22 @@ import { t as text, fmt } from "../site/js/i18n.js";
 const SITE = "../site/";
 const DURATION = 10;
 
-/** The candidates shown, in this order (names as in data/candidates.csv) */
-const PEOPLE = ["Thomas Aeschi", "Céline Amaudruz", "Marco Chiesa"];
+/**
+ * The people shown, in this order, and the line above each name. Names as
+ * in the website's data: official candidates (data/candidates.csv), members
+ * of the Federal Assembly or of a cantonal government ("Weitere
+ * Politiker:innen").
+ */
+const PEOPLE = [
+  { name: "Thomas Aeschi", tag: "SVP-Zweierticket" },
+  { name: "Michael Graber", tag: "SVP-Zweierticket" },
+  { name: "Delphine Klopfenstein Broggini", tag: "Sprengkandidatin" },
+];
 
-/** When each candidate takes Guy Parmelin's place (seconds) */
+/** The line below the person: the other people the website offers */
+const MORE = "Und fast 400 weitere Politiker:innen zur Auswahl";
+
+/** When each person takes Guy Parmelin's place (seconds) */
 const STEPS = [1.8, 4.0, 6.2];
 
 /** When the video goes back to the start (Parmelin, today's value) */
@@ -76,12 +90,18 @@ function calculate(data, day) {
       { ...seat, ...p, parties: [{ party: p.party, from: null }] },
     ]);
 
-  const people = PEOPLE.map((name) => {
-    const p = data.candidates.find((c) => c.name === name);
-    if (!p) throw new Error(`${name} is not in data/candidates.csv`);
+  // Official candidates first (their photos), then the other politicians
+  const pool = [
+    ...data.candidates,
+    ...data.parliament.members,
+    ...data.cantonal.members,
+  ];
+  const people = PEOPLE.map(({ name, tag }) => {
+    const p = pool.find((c) => c.name === name);
+    if (!p) throw new Error(`${name} is not in the website's data`);
     if (ageOn(p.birthDate, day) < 18)
       throw new Error(`${name} is under 18 on ${day}`);
-    return { ...p, overall: withPerson(p) };
+    return { ...p, tag, overall: withPerson(p) };
   });
   const party = comparisons.find((cmp) => cmp.key === "party");
   return {
@@ -159,8 +179,9 @@ function credits(people) {
  * Builds the DOM once and returns render(t).
  *
  * Always on screen: the address (www.bundesrat.fyi), the title, the
- * Gesamtübereinstimmung box and the credits. Below them, one person at a time: first Guy Parmelin (today),
- * then each candidate in his place, then Parmelin again, so the last frame
+ * Gesamtübereinstimmung box, the line about the other politicians and the
+ * credits. Between them, one person at a time: first Guy Parmelin (today),
+ * then each person in his place, then Parmelin again, so the last frame
  * is the same as the first and the video loops without a jump.
  */
 function build(stage, m) {
@@ -176,11 +197,7 @@ function build(stage, m) {
   );
   const arrow = url.lastElementChild;
 
-  const title = el(
-    "h1",
-    "title",
-    "Wie gut bildet der Bundesrat die Bevölkerung ab?",
-  );
+  const title = el("h1", "title", `Wer ersetzt ${m.seat.name}?`);
 
   // The Gesamtübereinstimmung: today, then with each candidate
   const scoreBox = el("div", "box score-box");
@@ -204,9 +221,10 @@ function build(stage, m) {
 
   // One person at a time, in the same place below
   const slot = el("div", "slot");
-  const card = (p, { className = "", note, change }) => {
+  const card = (p, { className = "", tag, note, change }) => {
     const box = el("div", `box person ${className}`);
     const who = el("div", "who");
+    if (tag) who.append(el("p", "tag", tag));
     const meta = el("p", "meta");
     meta.append(
       flag(p.cantonCode, p.canton),
@@ -226,7 +244,7 @@ function build(stage, m) {
     slot.append(box);
     return box;
   };
-  // Slot 0: Guy Parmelin, who is leaving (light red, as on the website)
+  // Slot 0: Guy Parmelin, who is leaving (white, as on the website)
   const slides = [
     {
       box: card(seat, {
@@ -237,14 +255,15 @@ function build(stage, m) {
       context: `Heute, mit ${seat.name}`,
     },
     ...people.map((p) => ({
-      box: card(p, { change: p.overall - today }),
+      box: card(p, { tag: p.tag, change: p.overall - today }),
       overall: p.overall,
       context: `Mit ${p.name} statt ${seat.name}`,
     })),
   ];
 
+  const more = el("p", "more", MORE);
   const credit = el("p", "credits", credits([seat, ...people]));
-  stage.append(url, title, scoreBox, slot, credit);
+  stage.append(url, title, scoreBox, slot, more, credit);
 
   // From one person to the next: [time, from slide, to slide]
   const changes = STEPS.map((at, i) => [at, i, i + 1]);
